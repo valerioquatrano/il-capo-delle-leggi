@@ -1,0 +1,6 @@
+{
+ "personaggio": "Olmo (bambino, voce Nick), Viola (bambina, voce Carlotta), nonno Berto (vecchio, voce Renato), Einstein (Lorenzo)",
+ "tipo": "umano",
+ "effetto": "nessuno",
+ "scelto_da": "voci umane pulite della libreria ElevenLabs, senza effetti; una sola voce per personaggio (personaggi-voci.json)"
+}

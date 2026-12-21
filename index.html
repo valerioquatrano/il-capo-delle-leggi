@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Il capo delle leggi</title>
+<style>
+:root{
+  --legno:#8a5a2b; --legnoScuro:#5e3a1a; --pergamena:#f7e8c3; --pergamena2:#efd9a4;
+  --testo:#3b2415; --verde:#4f9a4a; --acqua:#2e9c8f; --rosa:#e2603f; --oro:#f2b630;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden}
+html,body{margin:0;min-height:100%;background:#2b1b10;color:var(--testo);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:18px}
+body{background:radial-gradient(ellipse at top,#4a2f1a,#24160c)}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:100vw}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
+  background:linear-gradient(#a8703a,#8a5a2b);border-bottom:5px solid var(--legnoScuro);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.titolo img{flex:0 0 auto}
+.titolo{display:flex;align-items:center;gap:10px;min-width:0}
+.titolo h1{margin:0;font-size:28px;line-height:1.1;color:#fff4d4;text-shadow:0 2px 0 #5e3a1a;letter-spacing:.3px}
+.bottoni{display:flex;gap:10px;align-items:stretch}
+.btn{min-height:64px;min-width:64px;border:0;border-radius:18px;padding:8px 16px;font-weight:800;font-size:18px;
+  background:linear-gradient(#ffd45e,#f2b630);color:var(--testo);box-shadow:0 5px 0 #b98312,0 7px 10px rgba(0,0,0,.3);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.1}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b98312}
+.btn.rosso{background:linear-gradient(#f0805f,#e2603f);color:#fff;box-shadow:0 5px 0 #a73d22,0 7px 10px rgba(0,0,0,.3)}
+.btn.verde{background:linear-gradient(#7fd06a,#4f9a4a);color:#fff;box-shadow:0 5px 0 #34702f,0 7px 10px rgba(0,0,0,.3)}
+.btn.spento{opacity:.65;filter:grayscale(.5)}
+.vista{position:relative;border-radius:22px;overflow:hidden;border:6px solid var(--legno);box-shadow:inset 0 0 0 3px #c99250,0 6px 14px rgba(0,0,0,.45);background:#10163a;min-width:0;display:flex;flex-direction:column}
+.area{position:relative;flex:1;min-height:0;min-width:0}
+.area canvas{position:absolute;left:0;top:0;display:block}
+.etichetta{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:12px;background:rgba(247,232,195,.92);font-weight:800;font-size:16px;color:var(--testo);z-index:2}
+#fumetto{flex:0 0 auto;height:146px;display:flex;align-items:center;padding:8px 10px 14px;background:#4a2f1a;position:relative;z-index:5;border-bottom:3px solid var(--legnoScuro)}
+#fumetto .nuvola{display:block;max-width:100%;border-style:solid;border-color:#c99250;border-width:15px 20px 17px 20px;border-image-source:var(--bub,none);border-image-slice:26 34 32 34 fill;border-image-width:15px 20px 17px 20px;border-image-repeat:stretch;padding:2px 6px;font-size:20px;font-weight:700;line-height:1.2;color:#3b2415;position:relative;visibility:hidden}
+#fumetto.parla .nuvola{visibility:visible}
+#fumetto .nome{font-weight:900;color:#7a4a1c;margin-right:6px}
+#fumetto .nuvola:after{content:"";position:absolute;bottom:-26px;left:var(--coda,40px);border:10px solid transparent;border-top-color:#c99250;border-bottom:0}
+#banner{display:none;margin:0 auto;background:linear-gradient(#ffe27a,#f2b630);border:4px solid var(--legno);border-radius:22px;padding:8px 20px;font-size:24px;font-weight:900;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.3);max-width:100%}
+#fumetto.festa .nuvola{display:none}
+#fumetto.festa #banner{display:block}
+#fumetto .nuvola.riposo{visibility:visible;background:rgba(255,251,233,.16);border:3px dashed rgba(255,244,212,.6);border-image-source:none;box-shadow:none;color:#fff4d4;font-size:20px;padding:6px 14px}
+#fumetto .nuvola.riposo:after{display:none}
+#einstein{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:0 12px;max-height:0;opacity:0;overflow:hidden;visibility:hidden;
+  background:linear-gradient(#fbefcf,#f3dca4);border:0 solid var(--legno);border-radius:24px;transition:max-height .5s ease,opacity .4s ease,padding .4s ease,margin .4s ease,visibility 0s .5s}
+#einstein.su{max-height:340px;opacity:1;visibility:visible;padding:10px 12px;margin-top:10px;border-width:5px;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:max-height .5s ease,opacity .4s ease,padding .4s ease,margin .4s ease,visibility 0s}
+body.einstein-su #fumetto{display:none}
+#einstein img{flex:0 0 74px;width:74px;height:88px}
+#einstein .corpo{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#einstein p{margin:0;flex:1 1 220px;font-size:18px;font-weight:700;line-height:1.25}
+#einstein p b{font-size:18px;display:block;color:#7a4a1c}
+#einstein .btn{flex:0 0 auto}
+#einstein.su #bCapito{animation:luce 1.6s ease-in-out infinite}
+@keyframes luce{0%,100%{box-shadow:0 5px 0 #34702f,0 0 0 0 rgba(255,226,122,0)}50%{box-shadow:0 5px 0 #34702f,0 0 0 8px rgba(255,226,122,.85)}}
+@media (prefers-reduced-motion:reduce){#einstein.su #bCapito{animation:none;outline:5px solid #ffe27a}}
+.barre .v{fill:#2a160a}
+.barre .u{fill:#fff;stroke:#2a160a;stroke-width:1.6}
+#modale{position:fixed;inset:0;background:rgba(20,10,4,.72);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+#modale .scatola{background:linear-gradient(#fbefcf,#f1d99c);border:6px solid var(--legno);border-radius:26px;max-width:860px;width:100%;max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;padding:12px}
+#listaSfide{overflow-y:auto;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:6px}
+#modale h2{margin:0 0 8px;font-size:26px}
+.sfida{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 8px;border-radius:14px;background:rgba(255,255,255,.55);font-size:18px;font-weight:700;line-height:1.1}
+.sfida.vinta{background:#c9efb4}
+.sfida .num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--legno);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.sfida svg{flex:0 0 34px;width:34px;height:34px;margin-left:auto}
+#conferma{display:none;margin-top:8px;padding:10px;border-radius:14px;background:#ffd6c8;font-weight:800}
+.riga{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (min-width:700px){#listaSfide{grid-template-columns:1fr 1fr}}
+
+/* ===== Interfaccia 3: lo spazio a sinistra con le capsule Sole e Terra, a destra il filmato e le 3 scelte grandi ===== */
+main{flex:1;display:flex;flex-direction:column;gap:10px;padding:10px;min-height:0}
+#spazio{display:flex;flex-direction:column;flex:0 0 auto;height:clamp(260px,38vh,380px);background:#10163a}
+#spazio .area{flex:1;min-height:0}
+#destra{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;flex:1}
+#colPP{display:flex;flex-direction:column;min-height:0;min-width:0}
+#primoPiano{height:calc(134px + clamp(240px,34vh,400px) + 12px)}
+#fumetto{height:134px}
+#einstein img{flex:0 0 58px;width:58px;height:70px}
+.titolo h1{font-size:24px}
+header{padding:6px 8px}
+.bottoni{width:100%}
+.bottoni .btn{flex:1}
+.bottoni .btn.rosso{flex:3}
+#dock{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px;background:linear-gradient(#1c2a52,#142040);border-top:3px solid #2f4a7a;position:relative;z-index:3}
+#dock .cap{display:flex;gap:6px;padding:5px 8px;border-radius:40px;background:rgba(64,98,140,.55);border:2px solid rgba(190,220,255,.35);align-items:center}
+#dock .cap>i{font-style:normal;font-weight:900;font-size:16px;color:#dff0ff;writing-mode:horizontal-tb;padding:0 4px 0 2px;letter-spacing:.3px}
+.dk{position:relative;width:72px;height:72px;border-radius:50%;border:4px solid #3a5a8c;background:#1a2a55;padding:0;overflow:hidden;box-shadow:0 3px 0 #0a1230}
+.dk img{width:100%;height:100%;display:block}
+.dk.sel{border-color:#9be84a;box-shadow:0 0 0 4px rgba(155,232,74,.55),0 3px 0 #0a1230;transform:translateY(-2px)}
+.dk.mod:after{content:"";position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#f2b630;border:3px solid #fff}
+.dk:active{transform:translateY(2px)}
+@keyframes invita{0%,100%{box-shadow:0 0 0 0 rgba(255,214,64,.0),0 3px 0 #0a1230}50%{box-shadow:0 0 0 6px rgba(255,214,64,.85),0 3px 0 #0a1230}}
+#dock.avvio .dk.sel{border-color:#3a5a8c;box-shadow:0 3px 0 #0a1230}
+@keyframes tocca{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,-10px)}}
+.dk.invita,#dock.avvio .dk.sel.invita{animation:invita 1.3s ease-in-out infinite}
+#carte{display:flex;flex-direction:column;gap:8px;min-height:0;flex:0 0 auto;background:linear-gradient(#fbefcf,#f1d99c);border:5px solid var(--legno);border-radius:22px;padding:8px 10px 10px;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.scTit{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;background:none;border:0;text-align:left;padding:0}
+.scTit img{flex:0 0 56px;width:56px;height:56px;border-radius:50%}
+.scTit span{font-size:22px;font-weight:900;line-height:1.1}
+.tre{display:flex;gap:8px}
+.pos{flex:1;min-width:64px;min-height:112px;border:2px solid #d9c48e;border-radius:18px;padding:6px 4px;font-weight:800;font-size:17px;line-height:1.05;
+  background:#fffaf0;color:#2a160a;box-shadow:0 5px 0 #b99a5c,0 6px 8px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative}
+.pos img.sim{width:64px;height:64px;border-radius:14px}
+.barre .v{fill:#2a160a}
+.barre .u{fill:#fff;stroke:#2a160a;stroke-width:1.6}
+.pos.attiva{background:linear-gradient(#3f9a44,#2a7a30);color:#fff;box-shadow:0 5px 0 #1d5a22;border-color:#1d5a22}
+.pos .reale{position:absolute;right:-5px;top:-9px;width:30px;height:30px}
+.pos:active{transform:translateY(3px)}
+.legenda{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#5e3a1a;padding:0 4px}
+.legenda svg{flex:0 0 26px;width:26px;height:26px}
+.legHead{display:none}
+#filmato{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;background:#10163a;overflow:hidden}
+#filmato.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+#filmato .fr{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;overflow:hidden}
+#filmato .fr:before{content:"";position:absolute;inset:-24px;background:var(--u) center/cover;filter:blur(16px) brightness(.85)}
+#filmato .fr:after{content:"";position:absolute;inset:0;background:var(--u) 50% 75%/100% auto no-repeat}
+#filmato .fr.v{opacity:1}
+#filmato.on .fr.v{animation:zoomF 8s linear forwards}
+@keyframes zoomF{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#filmato.on .fr.v{animation:none}}
+@media (max-width:900px),(orientation:portrait){
+  #spazio{height:clamp(300px,42vh,440px)}
+  #colPP{position:sticky;top:0;z-index:20;background:#2b1b10;padding-bottom:6px}
+  .dk{width:54px;height:54px;border-width:3px}
+  #dock{gap:6px;padding:6px}
+}
+@media (min-width:601px) and (max-width:900px){ #fumetto{height:118px} #primoPiano{height:calc(118px + clamp(300px,40vh,520px) + 12px)} }
+@media (min-width:901px) and (orientation:landscape){
+  html,body{overflow:hidden;height:100%}
+  #app{height:100vh;height:100dvh}
+  main{flex-direction:row;overflow:hidden}
+  #spazio{flex:1 1 56%;height:auto;min-width:0}
+  #destra{flex:0 0 min(520px,42vw);overflow:hidden}
+  #colPP{flex:1}
+  #primoPiano{flex:1;height:auto}
+  #fumetto{height:104px}
+  #einstein img{flex:0 0 63px;width:63px;height:76px}
+  #einstein.su{padding:6px 12px;margin-top:8px}
+  .bottoni{width:auto}
+  .bottoni .btn{flex:0 0 auto}
+  .bottoni .btn.rosso{flex:0 0 auto}
+  .titolo h1{font-size:28px}
+  .pos{min-height:104px}
+}
+@media (max-width:600px){ .pos{min-height:100px;font-size:16px} .pos img.sim{width:56px;height:56px} #primoPiano{height:calc(134px + clamp(240px,32vh,330px) + 12px)} }
+
+@media (prefers-reduced-motion:reduce){#einstein{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="titolo">
+    <img id="logoSole" width="56" height="56" alt="" aria-hidden="true">
+    <h1>Il capo delle leggi</h1>
+    <div class="legenda legHead"></div>
+  </div>
+  <div class="bottoni">
+    <button class="btn rosso" id="bRimetti" aria-label="Rimetti tutto a posto"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M5 14a9 9 0 1 0 3-7" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M5 3v7h7" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rimetti tutto a posto</button>
+    <button class="btn verde" id="bSfide" aria-label="sfide vinte: avanzamento"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6L5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffe27a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="nStelle">0</span></button>
+    <button class="btn" id="bVoce" aria-label="Voce: silenzia" aria-pressed="true"><svg id="icoVoce" width="30" height="30" viewBox="0 0 30 30"><path d="M4 11h5l7-6v20l-7-6H4z" fill="#3b2415"/><path d="M20 10q4 5 0 10M23 7q7 8 0 16" stroke="#3b2415" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main>
+  <section id="spazio" class="vista">
+    <div class="area"><canvas id="cvSpazio" aria-label="Lo spazio visto dall'alto"></canvas></div><div class="etichetta">Lo spazio</div>
+    <nav id="dock" aria-label="Le leggi"></nav>
+  </section>
+  <section id="destra">
+    <div id="colPP">
+      <div id="primoPiano" class="vista">
+        <div id="fumetto" aria-live="polite"><div class="nuvola"><span class="nome"></span><span class="testo"></span></div><div id="banner"></div></div>
+        <div class="area"><canvas id="cvPP" aria-label="Il primo piano sulla Terra"></canvas><div id="filmato" aria-hidden="true"><div class="fr"></div><div class="fr"></div></div></div>
+      </div>
+      <div id="einstein" aria-live="polite">
+        <img id="imgEinstein" width="74" height="88" alt="" aria-hidden="true">
+        <div class="corpo"><p><b>Einstein dice:</b><span id="testoEinstein"></span></p><button class="btn" id="bAscolta" aria-label="Ascolta di nuovo"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 11h5l7-6v20l-7-6H4z" fill="#3b2415"/><path d="M20 10q4 5 0 10M23 7q7 8 0 16" stroke="#3b2415" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></button><button class="btn verde" id="bCapito"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 14l6 6 12-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ho capito!</button></div>
+      </div>
+    </div>
+    <aside id="carte" aria-label="Le tre scelte"></aside>
+  </section>
+</main>
+</div>
+<div id="modale" role="dialog" aria-modal="true" aria-label="Sfide">
+  <div class="scatola">
+    <h2>Le sfide</h2>
+    <div id="listaSfide"></div>
+    <div id="conferma">Vuoi azzerare tutte le stelle?<div class="riga"><button class="btn rosso" id="siAzzera">Sì, azzera</button><button class="btn" id="noAzzera">No</button></div></div>
+    <div class="riga"><button class="btn rosso" id="bRicomincia">Ricomincia le sfide</button><button class="btn verde" id="bChiudi">Chiudi</button></div>
+  </div>
+</div>
+
+<!-- ===================== FILE DELLE IMPOSTAZIONI (un solo posto per cambiare i numeri) ===================== -->
+<script id="file-impostazioni">
+const IMPOSTAZIONI = {
+  tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:2, tauRientro:3, tauTemp:4, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:3, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
+  termometro:{tolleranza:1.5, tMin:-25, tMax:55,
+    zone:[{id:'gelo',max:-5,nome:'Gelo'},{id:'freddo',max:8,nome:'Freddo'},{id:'giusto',max:28,nome:'Giusto'},{id:'caldo',max:38,nome:'Caldo'},{id:'caldissimo',max:Infinity,nome:'Caldissimo'}]},
+  fumetti:{durataMinima:3, secondiPerCarattere:0.075, attesaEinstein:2, attesaLamentelaMax:4, attesaLamentelaNonTermica:1.5},
+  mesi:['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],
+  meseCompleanno:4,
+  terrestri:[
+    {nome:'Olmo', colore:'#e8a830', scuro:'#b9791b', voce:{tono:1.2}},
+    {nome:'Viola', colore:'#8a5ab8', scuro:'#5f3a8a', voce:{tono:1.6}},
+    {nome:'Nonno Berto', colore:'#4a7fb0', scuro:'#2f5a82', voce:{tono:0.6}}
+  ],
+  einsteinVoce:{tono:0.6},
+  // Una legge = 3 posizioni. "reale" = la posizione "come nella realtà".
+  leggi:[
+    {id:'gravitaSole', nome:'Gravità del Sole', posizioni:[{chiave:'spenta',etichetta:'Spenta',valore:0},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'fortissima',etichetta:'Fortissima',valore:1.6}]},
+    {id:'distanza', nome:'Distanza dal Sole', posizioni:[{chiave:'vicina',etichetta:'Vicina',valore:0.75},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'lontana',etichetta:'Lontana',valore:1.4}]},
+    {id:'rotazione', nome:'Rotazione della Terra', posizioni:[{chiave:'ferma',etichetta:'Ferma',valore:0},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'velocissima',etichetta:'Velocissima',valore:6}]},
+    {id:'grandezzaSole', nome:'Grandezza del Sole', posizioni:[{chiave:'piccolo',etichetta:'Piccolo',valore:0.6},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'gigante',etichetta:'Gigante',valore:1.7}]},
+    {id:'potenzaSole', nome:'Potenza del Sole', posizioni:[{chiave:'debole',etichetta:'Debole',valore:0.6},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'fortissimo',etichetta:'Fortissimo',valore:1.8}]},
+    {id:'gravitaTerra', nome:'Gravità della Terra', posizioni:[{chiave:'spenta',etichetta:'Spenta',valore:0},{chiave:'debole',etichetta:'Debole',valore:0.35},{chiave:'normale',etichetta:'Normale',valore:1,reale:true}]},
+    {id:'inclinazione', nome:'Inclinazione della Terra', posizioni:[{chiave:'dritta',etichetta:'Dritta',valore:0},{chiave:'normale',etichetta:'Normale',valore:23,reale:true},{chiave:'inclinata',etichetta:'Molto inclinata',valore:60}]}
+  ],
+  // Ordine di importanza delle lamentele quando cambiano più leggi.
+  ordineLamentela:['gravitaSole','gravitaTerra','rotazione','distanza','grandezzaSole','potenzaSole','inclinazione']
+};
+</script>
+
+<!-- ===================== FILE DEI TESTI (tutte le frasi, modificabili senza toccare il codice) ===================== -->
+<script id="file-testi">
+const TESTI = {
+  leggi:{
+    'gravitaSole.spenta':{s:'Ehi, chi ha spento il Sole?!', l:'Siamo al Polo Nord! Brrr!', e:'Un filo invisibile tiene la Terra vicina al Sole. Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!'},
+    'gravitaSole.fortissima':{s:'Ehi, ci avviciniamo al Sole!', l:'Che caldo! Il gelato si scioglie!', e:'Il filo tira più forte: la Terra si avvicina e fa più caldo.'},
+    'distanza.vicina':{s:'Ehi, che caldo!', l:'Un altro compleanno? Basta torte!', e:'Vicino al Sole fa caldo e il giro è corto: l’anno vola.'},
+    'distanza.lontana':{s:'Ehi, il Sole è più piccolo?', l:'Brrr! Il compleanno non arriva mai!', e:'Lontano dal Sole fa freddo e il giro è lungo: l’anno dura tanto.'},
+    'rotazione.ferma.giorno':{s:'Ehi, il Sole si è fermato!', l:'Il Sole è incollato al cielo!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, da un lato è sempre di giorno.'},
+    'rotazione.ferma.notte':{s:'Ehi, non arriva la mattina?', l:'Qui è notte da una settimana!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, da un lato è sempre buio.'},
+    'rotazione.velocissima':{s:'Wooo, che giravolta!', l:'Buongiorno! Buonanotte! Basta giostra!', e:'Se la Terra gira più in fretta, i giorni sono cortissimi.'},
+    'grandezzaSole.piccolo':{s:'Ehi, dov’è il Sole grande?', l:'Il Sole è una pallina!', e:'Un Sole più piccolo dà meno luce e meno calore. Quello vero è enorme!'},
+    'grandezzaSole.gigante':{s:'Ehi, il Sole si gonfia!', l:'Il Sole è mezzo cielo! Tutti al mare!', e:'Un Sole più grande dà più luce e più calore.'},
+    'potenzaSole.debole':{s:'Ehi, la luce è più debole!', l:'Sembra sempre ora di cena!', e:'Il Sole è una stella. Se brilla meno, c’è meno luce e meno calore.'},
+    'potenzaSole.fortissimo':{s:'Ehi, che luce fortissima!', l:'Occhiali da sole! Tutti al mare!', e:'Se il Sole brilla di più, c’è più luce e più calore. La sua luce viaggia circa 8 minuti per arrivare fino a noi.'},
+    'gravitaTerra.debole':{s:'Ehi, mi sento leggerissimo!', l:'Guarda che salto!', e:'La gravità tira tutto verso il basso. Se è più debole, si salta altissimo.'},
+    'gravitaTerra.spenta':{s:'Ehi, volo via!', l:'Aiuto, voliamo!', e:'La gravità ci tiene con i piedi per terra. Senza gravità, tutto galleggia.'},
+    'inclinazione.dritta':{s:'Ehi, l’albero non cambia più!', l:'Dov’è finito l’inverno?', e:'Le stagioni ci sono perché la Terra è inclinata. Se sta dritta, spariscono.'},
+    'inclinazione.inclinata':{s:'Ehi, che stagioni pazze!', l:'Ieri al mare, oggi sotto la neve!', e:'Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).'}
+  },
+  comuni:{
+    peggioraCaldo:'Ancora più caldo?! Basta!',
+    peggioraFreddo:'Ancora più freddo?! Brrr!',
+    caldissimoMolte:'Che caldo! Si squaglia il gelato!',
+    geloMolte:'Brrr! Accendi il Sole!',
+    compleannoCorto:'Un altro compleanno?! Basta torte!',
+    compleannoNormale:'Evviva, è il compleanno di Viola!',
+    normalita:'Finalmente tutto è normale! Era un brutto sogno.',
+    inattivo:'Tocca un tondo e cambia una legge!',
+    sfida:'Bravo! Sfida completata!',
+    suggerimento:'Tocca un tondo e cambia una legge!'
+  },
+  sfide:[
+    'Fai volare i terrestri','Fai venire freddo ai terrestri','Fai sciogliere il gelato','Fai festeggiare 3 compleanni di fila','Fai aspettare tantissimo il compleanno',
+    'Fai girare la Terra come una trottola','Fai restare i terrestri sempre al buio','Fai sparire le stagioni','Fai tornare il caldo giusto con il Sole debole','Salva i terrestri: rimetti tutto a posto'
+  ]
+};
+</script>
+
+<script>window.HOME_URL="/giochi-junior/";</script><script src="/giochi-junior/ej.js"></script><script src="asset-svg.js"></script>
+
+<script id="gioco">
+(() => {
+'use strict';
+const IMP = IMPOSTAZIONI, TS = TESTI, T = IMP.tempi;
+const ZONE = IMP.termometro.zone, TOL = IMP.termometro.tolleranza;
+const LEGGI = IMP.leggi;
+const RID = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const frac=x=>x-Math.floor(x);
+const mixC=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const rgb=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const erroriPagina=[]; window.addEventListener('error',e=>erroriPagina.push(String(e.message)));
+
+// ---------- stato ----------
+const S = {
+  t:0, idle:0, tAnim:0,
+  pos:{}, leggi:{},
+  D:1, theta:0, fase:T.faseIniziale, anno:24, libero:false, p:{x:1,y:0}, v:{x:0,y:0}, rientro:false, traccia:[],
+  rel:0.4, rotEff:1, g:1,
+  H:1, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
+  mese:3, compleanni:0, tempiCompleanni:[], ultimaFrasecompl:-99,
+  coda:[], fumetto:null, storico:[], prog:[], attesa:null, episodio:false, ordineCambi:[], einstein:{visibile:false,testo:''},
+  occhi:0, neve:0, pupazzo:0, avanzando:false, vocePendente:false, confetti:[], fiocchi:[], flip:0, meseVecchio:3,
+  stelle:new Array(10).fill(false), banner:null, voce:true, normalitaVolte:0,
+  terr:[], pallone:{x:0.52,y:0,vy:0}, festa:0, aut:0, headF:[0.2,0.17,0.15], albTipo:null, albPrima:null, albT0:0, albUltimo:0
+};
+LEGGI.forEach(l=>{const i=l.posizioni.findIndex(p=>p.reale);S.pos[l.id]=i;S.leggi[l.id]=l.posizioni[i].valore;});
+IMP.terrestri.forEach((c,i)=>S.terr.push({i,x:[0.30,0.44,0.58][i],y:0,vy:0,salto:2+i*0.6,hat:{libero:false,y:0,dx:0,vy:0,vx:0},mood:'giusto',cam:0}));
+try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.stelle')||'null'); if(Array.isArray(m)&&m.length===10)S.stelle=m.map(Boolean);}catch(e){}
+function salvaStelle(){try{localStorage.setItem('capoDelleLeggi.stelle',JSON.stringify(S.stelle));}catch(e){}}
+
+// ---------- utilità motore ----------
+const defLegge=id=>LEGGI.find(l=>l.id===id);
+function tuttoNormale(){return LEGGI.every(l=>S.pos[l.id]===l.posizioni.findIndex(p=>p.reale));}
+function nonNormali(){return LEGGI.filter(l=>S.pos[l.id]!==l.posizioni.findIndex(p=>p.reale)).map(l=>l.id);}
+function zonaDa(Tm,prevIdx){
+  let c=prevIdx;
+  const hi=i=>ZONE[i].max, lo=i=>i===0?-Infinity:ZONE[i-1].max;
+  // isteresi: banda larga TOL (1,5 °C) centrata sul confine, così non si salta avanti e indietro
+  while(c<ZONE.length-1 && Tm>hi(c)+TOL/2)c++;
+  while(c>0 && Tm<lo(c)-TOL/2)c--;
+  return c;
+}
+function calcolaH(D){return S.leggi.potenzaSole*S.leggi.grandezzaSole/(D*D);}
+function luceDa(rel){return smooth((Math.cos(rel)+0.12)/0.4);}
+function stagioneCos(fase){return -Math.cos(2*Math.PI*frac(fase));}
+function tempObiettivo(){
+  const H=calcolaH(S.D);
+  const amp=3+9*(1-clamp(S.rotEff,0,1));
+  const dn=(S.luz-0.5)*2*amp;
+  const st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*stagioneCos(S.fase);
+  return clamp(20+30*Math.log2(Math.max(H,1e-6))+dn+st,IMP.termometro.tMin,IMP.termometro.tMax);
+}
+function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'primavera':m>=5&&m<=7?'estate':m>=8&&m<=10?'autunno':'inverno';}
+
+// ---------- dialoghi ----------
+function durataFrase(t){return Math.max(IMP.fumetti.durataMinima,t.length*IMP.fumetti.secondiPerCarattere);}
+function accoda(it,fronte){ (fronte?S.coda.unshift(it):S.coda.push(it)); }
+// ---------- voci registrate (skill elevenlabs): mai la voce del browser; senza il file il personaggio resta zitto col fumetto ----------
+const VOCI={"Ehi, chi ha spento il Sole?!": "e-0dc56e571c.mp3", "Siamo al Polo Nord! Brrr!": "e-6d9bfc9152.mp3", "Un filo invisibile tiene la Terra vicina al Sole.": "e-16cfcd5228.mp3", "Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!": "e-09b2efa58d.mp3", "Ehi, ci avviciniamo al Sole!": "e-0f91834070.mp3", "Che caldo! Il gelato si scioglie!": "e-f5bb4ad914.mp3", "Il filo tira più forte: la Terra si avvicina e fa più caldo.": "e-33074e3fe3.mp3", "Ehi, che caldo!": "e-ab896213ae.mp3", "Un altro compleanno? Basta torte!": "e-3b412fc19c.mp3", "Vicino al Sole fa caldo e il giro è corto: l’anno vola.": "e-23bf39badc.mp3", "Ehi, il Sole è più piccolo?": "e-785e2f8978.mp3", "Brrr! Il compleanno non arriva mai!": "e-f6e5279b89.mp3", "Lontano dal Sole fa freddo e il giro è lungo: l’anno dura tanto.": "e-d4b3a1cfe5.mp3", "Ehi, il Sole si è fermato!": "e-e5a31c44f8.mp3", "Il Sole è incollato al cielo!": "e-07668ae9d2.mp3", "La Terra gira come una trottola: un giro è un giorno.": "e-01cb248c0d.mp3", "Se si ferma, da un lato è sempre di giorno.": "e-f362b17298.mp3", "Ehi, non arriva la mattina?": "e-736240618a.mp3", "Qui è notte da una settimana!": "e-331e5477c7.mp3", "Se si ferma, da un lato è sempre buio.": "e-78e6b12510.mp3", "Wooo, che giravolta!": "e-e4a22225d0.mp3", "Buongiorno! Buonanotte! Basta giostra!": "e-f4401bbf6c.mp3", "Se la Terra gira più in fretta, i giorni sono cortissimi.": "e-3cfef5b2da.mp3", "Ehi, dov’è il Sole grande?": "e-7d4f7f97ed.mp3", "Il Sole è una pallina!": "e-d4e9284051.mp3", "Un Sole più piccolo dà meno luce e meno calore.": "e-fd11dd6dbc.mp3", "Quello vero è enorme!": "e-f46bd41d05.mp3", "Ehi, il Sole si gonfia!": "e-20f20c0096.mp3", "Il Sole è mezzo cielo! Tutti al mare!": "e-170fa29d4e.mp3", "Un Sole più grande dà più luce e più calore.": "e-ff7326942c.mp3", "Ehi, la luce è più debole!": "e-60a87052b5.mp3", "Sembra sempre ora di cena!": "e-79e68abb97.mp3", "Il Sole è una stella.": "e-bec1d2918b.mp3", "Se brilla meno, c’è meno luce e meno calore.": "e-7a9e77b6f3.mp3", "Ehi, che luce fortissima!": "e-1df6cb678e.mp3", "Occhiali da sole! Tutti al mare!": "e-2d0a5eabe9.mp3", "Se il Sole brilla di più, c’è più luce e più calore.": "e-5cd1216dcc.mp3", "La sua luce viaggia circa 8 minuti per arrivare fino a noi.": "e-6fe30222a0.mp3", "Ehi, mi sento leggerissimo!": "e-96d3e3047b.mp3", "Guarda che salto!": "e-ba5d5c2600.mp3", "La gravità tira tutto verso il basso.": "e-df14f887e0.mp3", "Se è più debole, si salta altissimo.": "e-35c6b7c6a3.mp3", "Ehi, volo via!": "e-60f7e418ef.mp3", "Aiuto, voliamo!": "e-41cb550849.mp3", "La gravità ci tiene con i piedi per terra.": "e-721c31fb98.mp3", "Senza gravità, tutto galleggia.": "e-fff5adc4bb.mp3", "Ehi, l’albero non cambia più!": "e-d1886f2099.mp3", "Dov’è finito l’inverno?": "e-a55675a02c.mp3", "Le stagioni ci sono perché la Terra è inclinata.": "e-325aafab61.mp3", "Se sta dritta, spariscono.": "e-a4799b70ff.mp3", "Ehi, che stagioni pazze!": "e-afd75a2985.mp3", "Ieri al mare, oggi sotto la neve!": "e-e8f4a78654.mp3", "Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).": "e-c00257813c.mp3", "Ancora più caldo?! Basta!": "e-428c64d8f8.mp3", "Ancora più freddo?! Brrr!": "e-88b1f50cf4.mp3", "Che caldo! Si squaglia il gelato!": "e-57708ed0d0.mp3", "Brrr! Accendi il Sole!": "e-63beac4056.mp3", "Un altro compleanno?! Basta torte!": "e-86af8a7880.mp3", "Evviva, è il compleanno di Viola!": "e-4fc27e118d.mp3", "Finalmente tutto è normale! Era un brutto sogno.": "e-0fce72f397.mp3", "Tocca un tondo e cambia una legge!": "e-6dfed89c68.mp3", "Bravo! Sfida completata!": "e-868289e6eb.mp3", "Gravità del Sole": "e-40e8e236cb.mp3", "Distanza dal Sole": "e-7c895060a7.mp3", "Rotazione della Terra": "e-ad503a02c4.mp3", "Grandezza del Sole": "e-149529ea5c.mp3", "Potenza del Sole": "e-01025d966a.mp3", "Gravità della Terra": "e-9fcfa17a77.mp3", "Inclinazione della Terra": "e-2ab9c3c347.mp3"};
+let _au=null,_coda=[];
+let _mus=null;
+function musica(){ try{ if(!_mus){_mus=new Audio('suoni/musica-spazio.mp3');_mus.loop=true;_mus.volume=0.14;} if(S.voce){const p=_mus.play(); if(p&&p.catch)p.catch(()=>{});} else _mus.pause(); }catch(e){} }
+document.addEventListener('pointerdown',()=>{ if(!_mus||_mus.paused)musica(); },{once:true});
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.dk')){document.querySelectorAll('.dk.invita').forEach(b=>b.classList.remove('invita')); document.getElementById('dock').classList.remove('avvio'); const mn=document.getElementById('manina'); if(mn)mn.remove();} },true);
+setTimeout(()=>{const d0=document.querySelector('.dk'); if(d0&&!document.getElementById('manina')){const r=d0.getBoundingClientRect(); const m=document.createElement('div'); m.id='manina'; m.style.cssText='position:fixed;z-index:50;pointer-events:none;width:58px;height:70px;left:'+(r.left+r.width*0.35)+'px;top:'+(r.top+r.height*0.5)+'px;animation:tocca 1.1s ease-in-out infinite'; m.innerHTML='<svg viewBox="0 0 58 70" width="58" height="70"><path d="M22 4c3-3 8 0 8 4v22l3-1c3-1 5 1 5 3l3-1c3-1 5 1 5 4l2-1c3-1 5 1 5 4v12c0 10-6 20-17 20H29c-8 0-13-6-16-12L5 40c-2-4 2-8 6-6l7 6V8c0-2 2-4 4-4z" fill="#fffdf5" stroke="#3b2415" stroke-width="3" stroke-linejoin="round"/></svg>'; document.body.appendChild(m);} document.getElementById('dock').classList.add('avvio');document.querySelectorAll('.dk').forEach(b=>b.classList.add('invita'));},800);
+function fermaVoce(){_coda=[];if(_au){try{_au.pause();}catch(e){}_au=null;}S.vocePendente=false;}
+function prossima(){
+  const t=_coda.shift(); if(!t){_au=null;S.vocePendente=false;return;}
+  const a=new Audio('voci/'+VOCI[t]); _au=a; a.onended=prossima; a.onerror=()=>{_coda=[];prossima();};
+  const p=a.play(); if(p&&p.catch)p.catch(()=>{_coda=[];_au=null;S.vocePendente=false;});
+}
+// una voce non ne taglia un'altra: la frase che sta suonando finisce, poi parla la nuova (le frasi che aspettavano si sostituiscono)
+function dici(testo){
+  const fr=(VOCI[testo]?[testo]:(testo.match(/[^.!?]+[.!?]+/g)||[testo]).map(x=>x.trim())).filter(x=>VOCI[x]);
+  if(!fr.length)return false;
+  _coda=fr.slice(); S.vocePendente=true; if(!_au)prossima(); return true;
+}
+function parla(testo,chi){ if(S.avanzando||!S.voce)return; dici(testo); }
+function mostra(it){
+  const dur=durataFrase(it.testo);
+  S.fumetto={...it,t0:S.t,durata:dur};
+  S.storico.push({t0:S.t,t1:null,testo:it.testo,chi:it.chi,tipo:it.tipo});
+  if(S.storico.length>400)S.storico.shift();
+  if(it.modo==='einstein'){S.einstein={visibile:true,testo:it.testo,posa:ordinePriorita(nonNormali()).length>1?'indica':'ecco-perche'};}
+  if(it.modo==='banner'){S.banner={testo:it.testo,t0:S.t};}
+  parla(it.testo,it.chi);
+}
+function stepDialoghi(){
+  const F=S.fumetto;
+  if(F){
+    const el=S.t-F.t0;
+    const atteso=!S.avanzando&&S.vocePendente&&el<F.durata+4;
+    if(el>=F.durata&&!atteso){
+      const h=S.storico[S.storico.length-1]; if(h&&h.t1===null)h.t1=S.t;
+      S.fumetto=null;
+    }
+  }
+  if(!S.fumetto&&S.coda.length)mostra(S.coda.shift());
+  if(S.banner&&S.t-S.banner.t0>3.2&&!(S.fumetto&&S.fumetto.modo==='banner'))S.banner=null;
+}
+function chiudiFumettoCorto(){
+  const F=S.fumetto; if(!F)return;
+  if(F.tipo==='compleanno'||F.tipo==='inattivo'){F.durata=0;return;}
+  F.durata=Math.min(F.durata,Math.max(IMP.fumetti.durataMinima,S.t-F.t0));
+}
+function parlante(idLegge,offset){const k=LEGGI.findIndex(l=>l.id===idLegge);return ((k<0?0:k)+offset)%3;}
+function chiaveFrase(idLegge){
+  const l=defLegge(idLegge), pos=l.posizioni[S.pos[idLegge]];
+  if(idLegge==='rotazione'&&pos.chiave==='ferma'){return 'rotazione.ferma.'+(S.luz>0.5?'giorno':'notte');}
+  return idLegge+'.'+pos.chiave;
+}
+const termica=id=>id==='gravitaSole'||id==='distanza'||id==='grandezzaSole'||id==='potenzaSole';
+function ordinePriorita(ids){
+  const rank=id=>{const k=IMP.ordineLamentela.indexOf(id); return k<0?99:k;};
+  return [...ids].sort((a,b)=>rank(a)-rank(b));
+}
+function scegliLamentela(){
+  const nn=nonNormali(); if(!nn.length)return null;
+  if(nn.includes('gravitaSole')&&S.leggi.gravitaSole===0)return {testo:TS.leggi['gravitaSole.spenta'].l,chi:parlante('gravitaSole',1)};
+  if(nn.includes('gravitaTerra')&&S.leggi.gravitaTerra===0)return {testo:TS.leggi['gravitaTerra.spenta'].l,chi:parlante('gravitaTerra',1)};
+  if(nn.length>1&&S.zona==='caldissimo')return {testo:TS.comuni.caldissimoMolte,chi:0};
+  if(nn.length>1&&S.zona==='gelo')return {testo:TS.comuni.geloMolte,chi:2};
+  const prima=ordinePriorita(nn)[0];
+  const f=TS.leggi[chiaveFrase(prima)]; if(!f)return null;
+  return {testo:f.l,chi:parlante(prima,1)};
+}
+function frasiEinstein(){
+  const nn=ordinePriorita(nonNormali()); if(!nn.length)return '';
+  const frasi=nn.map(id=>{const f=TS.leggi[chiaveFrase(id)]; return f?f.e:'';}).filter(Boolean);
+  if(frasi.length<=1)return frasi[0]||'';
+  const prime=frasi.map(t=>{const m=t.match(/^[^.!?]+[.!?]/);return m?m[0].trim():t;});
+  return prime.slice(0,3).join(' ');
+}
+
+// ---------- cambio legge ----------
+function cambia(id,idx){
+  const def=defLegge(id); if(!def)return false;
+  const pos=def.posizioni[idx]; if(!pos)return false;
+  if(S.pos[id]===idx)return true;
+  const Tprima=tempObiettivo(), zonaPrima=S.zona;
+  S.pos[id]=idx; S.leggi[id]=pos.valore; S.idle=0;
+  capoProva(id,!!pos.reale);
+  if(id==='gravitaSole'&&!pos.reale)avviaFilmato(idx===0?'meno':'piu'); else fermaFilmato();
+  if(id==='gravitaTerra'){S.pallone.vy=0.9;}
+  S.prog.length=0; S.coda.length=0; S.attesa=null; S.einstein.visibile=false;
+  if(!pos.reale){
+    S.episodio=true;
+    S.ordineCambi=S.ordineCambi.filter(x=>x!==id); S.ordineCambi.push(id);
+    chiudiFumettoCorto();
+    const f=TS.leggi[chiaveFrase(id)];
+    if(f)accoda({testo:f.s,chi:parlante(id,0),tipo:'sorpresa',modo:'fumetto'},true);
+    const Tdopo=tempObiettivo();
+    let peg=null;
+    if((zonaPrima==='caldo'||zonaPrima==='caldissimo')&&Tdopo>Tprima+0.5)peg='caldo';
+    if((zonaPrima==='freddo'||zonaPrima==='gelo')&&Tdopo<Tprima-0.5)peg='freddo';
+    S.attesa={t0:S.t,zona:zonaPrima,termico:termica(id),peg};
+  }else{
+    chiudiFumettoCorto();
+  }
+  aggiornaCarte();
+  return true;
+}
+function risolviPosizione(id,p){
+  const def=defLegge(id); if(!def)return -1;
+  if(typeof p==='string'){
+    const s=p.toLowerCase().trim();
+    const k=def.posizioni.findIndex(x=>x.chiave===s||x.etichetta.toLowerCase()===s);
+    if(k>=0)return k;
+    const n=parseFloat(s); if(!isNaN(n))p=n;
+  }
+  if(typeof p==='number'){
+    const k=def.posizioni.findIndex(x=>Math.abs(x.valore-p)<1e-9); if(k>=0)return k;
+    if(Number.isInteger(p)&&p>=0&&p<def.posizioni.length)return p;
+  }
+  return -1;
+}
+function rimettiAPosto(){
+  LEGGI.forEach(l=>{const i=l.posizioni.findIndex(p=>p.reale);S.pos[l.id]=i;S.leggi[l.id]=l.posizioni[i].valore;});
+  S.prog.length=0; S.coda.length=0; S.attesa=null; S.idle=0; S.ordineCambi=[];
+  chiudiFumettoCorto(); S.einstein.visibile=false; S.einstein.testo=''; S.pallone.vy=0.5; S.filmato=null;
+  aggiornaCarte(); aggiornaEinsteinDom();
+}
+
+// ---------- passo del motore ----------
+function step(dt){
+  S.t+=dt; S.idle+=dt; S.tAnim+=dt;
+  const L=S.leggi, gS=L.gravitaSole;
+  const aiTau=a=>1-Math.exp(-dt/a);
+  if(gS<=0){
+    if(!S.libero){
+      S.libero=true; const a=S.theta; const w=2*Math.PI/S.anno; const v=w*S.D;
+      S.p={x:S.D*Math.cos(a),y:S.D*Math.sin(a)}; S.v={x:-Math.sin(a)*v,y:Math.cos(a)*v};
+    }
+    let d=Math.hypot(S.p.x,S.p.y);
+    const k=clamp((T.fineCorsaD-d)/0.5,0.12,1);
+    S.p.x+=S.v.x*k*dt; S.p.y+=S.v.y*k*dt;
+    d=Math.hypot(S.p.x,S.p.y);
+    if(d>=T.fineCorsaD-0.01){const s=T.fineCorsaD/d;S.p.x*=s;S.p.y*=s;d=T.fineCorsaD;S.v.x=S.v.y=0;}
+    S.D=d; S.theta=Math.atan2(S.p.y,S.p.x);
+  }else{
+    if(S.libero){S.libero=false;S.rientro=true;S.D=Math.hypot(S.p.x,S.p.y);S.theta=Math.atan2(S.p.y,S.p.x);}
+    const Dt=Math.max(T.minD,L.distanza/Math.sqrt(gS));
+    S.D+=(Dt-S.D)*aiTau(S.rientro?T.tauRientro:T.tauD);
+    if(S.rientro&&Math.abs(S.D-Dt)<0.04)S.rientro=false;
+    S.anno=T.annoBase*Math.pow(S.D,T.esponenteAnno);
+    S.theta+=2*Math.PI*dt/S.anno;
+  }
+  S.anno=T.annoBase*Math.pow(S.D,T.esponenteAnno);
+  S.fase+=dt/S.anno;
+  const px=S.libero?S.p.x:S.D*Math.cos(S.theta), py=S.libero?S.p.y:S.D*Math.sin(S.theta);
+  S.pos2={x:px,y:py};
+  const tr=S.traccia; if(!tr.length||Math.hypot(tr[tr.length-1].x-px,tr[tr.length-1].y-py)>0.03){tr.push({x:px,y:py});if(tr.length>60)tr.shift();}
+  S.rotEff+=(L.rotazione-S.rotEff)*aiTau(L.rotazione===0?T.tauRotFerma:T.tauRot);
+  S.rel+=(2*Math.PI/T.giornoBase)*S.rotEff*dt;
+  S.luz=luceDa(S.rel);
+  S.luzVis+=(S.luz-S.luzVis)*aiTau(T.tauLuceVista);
+  S.H=calcolaH(S.D);
+  S.tempObiettivo=tempObiettivo();
+  S.temp+=(S.tempObiettivo-S.temp)*aiTau(T.tauTemp);
+  S.zonaIdx=zonaDa(S.temp,S.zonaIdx); S.zona=ZONE[S.zonaIdx].id;
+  S.mese=Math.floor(frac(S.fase)*12);
+  if(S.mese!==S.meseVecchio){
+    S.flip=1;
+    if(S.mese===IMP.meseCompleanno){
+      S.compleanni++; S.tempiCompleanni.push(S.t); if(S.tempiCompleanni.length>20)S.tempiCompleanni.shift();
+      if(S.t>15&&S.coda.length===0&&S.t-S.ultimaFrasecompl>10&&!(S.fumetto&&S.fumetto.modo==='einstein')){
+        S.ultimaFrasecompl=S.t;
+        accoda({testo:S.anno<12?TS.comuni.compleannoCorto:TS.comuni.compleannoNormale,chi:S.anno<12?1:0,tipo:'compleanno',modo:'fumetto'});
+      }
+    }
+    S.meseVecchio=S.mese;
+  }
+  S.flip=Math.max(0,S.flip-dt*4*(RID?0.6:1));
+  S.festa+=((S.mese===IMP.meseCompleanno?1:0)-S.festa)*aiTau(0.25);
+  S.g+=(L.gravitaTerra-S.g)*aiTau(0.35);
+  fisicaTerrestri(dt);
+  const inv=(L.inclinazione>5&&nomeStagione()==='inverno')?0.9:0;
+  const nTarget=Math.max(S.zona==='gelo'?1:S.zona==='freddo'?0.35:0,inv);
+  S.neve+=(nTarget-S.neve)*aiTau(1.5);
+  S.aut+=(((L.inclinazione>=5&&nomeStagione()==='autunno')?1:0)-S.aut)*aiTau(1.2);
+  S.pupazzo+=((S.zona==='gelo'?1:0)-S.pupazzo)*aiTau(S.zona==='gelo'?1.8:2.5);
+  S.occhi=Math.max(0,S.occhi-dt);
+  gestisciAttesa();
+  while(S.prog.length&&S.prog[0].t<=S.t){const e=S.prog.shift();e.fn();}
+  if(S.episodio&&tuttoNormale()&&S.zona==='giusto'&&!S.libero&&Math.abs(S.D-1)<0.06)normalita();
+  if(tuttoNormale()&&!S.episodio&&S.idle>=20&&!S.fumetto&&!S.coda.length){S.idle=0;accoda({testo:TS.comuni.inattivo,chi:2,tipo:'inattivo',modo:'fumetto'});}
+  stepDialoghi();
+  controllaSfide();
+  particelle(dt);
+}
+function gestisciAttesa(){
+  const a=S.attesa; if(!a)return;
+  const dt0=S.t-a.t0;
+  const limite=a.peg?IMP.fumetti.attesaLamentelaNonTermica:a.termico?IMP.fumetti.attesaLamentelaMax:IMP.fumetti.attesaLamentelaNonTermica;
+  if(S.zona!==a.zona||dt0>=limite){
+    S.attesa=null;
+    let l=null;
+    if(a.peg)l={testo:a.peg==='caldo'?TS.comuni.peggioraCaldo:TS.comuni.peggioraFreddo,chi:a.peg==='caldo'?0:2};
+    else l=scegliLamentela();
+    if(l)accoda({testo:l.testo,chi:l.chi,tipo:'lamentela',modo:'fumetto'});
+    S.prog.push({t:S.t+IMP.fumetti.attesaEinstein,fn:()=>{
+      const txt=frasiEinstein(); if(txt)accoda({testo:txt,chi:3,tipo:'einstein',modo:'einstein'});
+    }});
+  }
+}
+function normalita(){
+  S.episodio=false; S.normalitaVolte++; S.ordineCambi=[];
+  S.coda.length=0; S.prog.length=0; S.attesa=null; S.einstein.visibile=false; aggiornaEinsteinDom();
+  chiudiFumettoCorto();
+  accoda({testo:TS.comuni.normalita,chi:0,tipo:'normalita',modo:'fumetto'},true);
+  S.occhi=2.5; S.idle=0;
+  if(!S.stelle[9]&&S.stelle.slice(0,9).some(Boolean))vinci(9);
+}
+
+// ---------- terrestri ----------
+function fisicaTerrestri(dt){
+  const g=S.g, a=3*g, sz=S.zona;
+  const caldo=sz==='caldo'||sz==='caldissimo', gelo=sz==='gelo'||sz==='freddo';
+  const xs=caldo?[0.27,0.40,0.53]:gelo?[0.42,0.56,0.70]:[0.30,0.44,0.58];
+  S.terr.forEach((c,i)=>{
+    const prevX=c.x; c.x+=(xs[i]-c.x)*(1-Math.exp(-dt/1.2)); c.cam=Math.abs(c.x-prevX)/Math.max(dt,1e-6)>0.012?1:0;
+    if(g<0.03){
+      const ty=0.30+0.04*Math.sin(S.tAnim*0.9+i*2);
+      c.vy+=((ty-c.y)*4-c.vy*1.6)*dt; c.y+=c.vy*dt;
+    }else{
+      c.vy-=a*dt; c.y+=c.vy*dt;
+      if(c.y<=0){
+        c.y=0; c.vy=0;
+        if(g<0.6&&S.t>=c.salto){c.vy=Math.sqrt(2*a*0.18);c.salto=S.t+2;}
+      }
+    }
+    const h=c.hat;
+    if(g<0.03){
+      if(!h.libero){h.libero=true;h.y=c.y+S.headF[i];h.dx=0;h.vy=0.22+0.06*i;h.vx=(i-1)*0.03;}
+      h.y+=h.vy*dt; h.dx+=h.vx*dt;
+      h.vy=Math.max(h.vy,0.14);
+      if(h.y>0.92){h.y=0.92;h.vy=0;}
+    }else if(h.libero){
+      h.vy-=a*dt; h.y+=h.vy*dt; h.dx*=Math.exp(-dt*3);
+      if(h.y<=c.y+S.headF[i]){h.libero=false;h.y=0;h.dx=0;h.vy=0;}
+    }
+    c.mood=sz;
+  });
+  const b=S.pallone;
+  if(g<0.03){b.vy+=((0.55-b.y)*3-b.vy*1.5)*dt; b.y+=b.vy*dt;}
+  else{b.vy-=a*dt;b.y+=b.vy*dt;if(b.y<=0){b.y=0;b.vy=Math.abs(b.vy)>0.08?Math.abs(b.vy)*(g<0.6?0.92:0.5):0;}}
+}
+
+// ---------- sfide ----------
+function vinci(i){
+  if(S.stelle[i])return;
+  S.stelle[i]=true; salvaStelle(); aggiornaStelle(); lanciaConfetti();
+  if(S.stelle.filter(Boolean).length===1)accoda({testo:TS.comuni.sfida,chi:3,tipo:'sfida',modo:'banner'},true);
+}
+function controllaSfide(){
+  const L=S.leggi, c=(i,cond)=>{if(cond&&!S.stelle[i])vinci(i);};
+  c(0,L.gravitaTerra===0);
+  c(1,S.zona==='gelo');
+  c(2,S.zona==='caldissimo');
+  const tc=S.tempiCompleanni; c(3,tc.length>=3&&tc[tc.length-1]-tc[tc.length-3]<40);
+  c(4,S.anno>=60);
+  c(5,L.rotazione===6);
+  c(6,L.rotazione===0&&S.luzVis<0.1&&S.rotEff<0.2);
+  c(7,L.inclinazione===0);
+  c(8,L.potenzaSole<1&&S.zona==='giusto');
+}
+
+// ---------- DOM: carte ----------
+const ICONE=['icona-1-gravita-sole','icona-2-distanza','icona-3-rotazione','icona-4-grandezza-sole','icona-5-potenza-sole','icona-6-gravita-terra','icona-7-inclinazione'];
+const SIMBOLO_POS=(i,k)=>{const n=['meno','normale','piu'][i===5?[0,0,1][k]:k];return 'simbolo-'+(i+1)+'-'+n;};
+function barre(n){return `<svg class="barre" viewBox="0 0 40 28" aria-hidden="true">${[0,1,2].map(i=>{const h=8+i*8;return `<rect class="${i<n?'v':'u'}" x="${1+i*13}" y="${27-h}" width="12" height="${h}" rx="2.5"/>`;}).join('')}</svg>`;}
+const REALE='<svg class="reale" viewBox="0 0 28 28" role="img" aria-label="Come nella realtà"><circle cx="14" cy="14" r="12.5" fill="#1f8a7d" stroke="#fff" stroke-width="2.5"/><path d="M14 6l2.3 5 5.4.6-4 3.7 1.1 5.3-4.8-2.7-4.8 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>';
+S.sel='gravitaSole';
+const GRUPPI=[['Sole',['gravitaSole','distanza','grandezzaSole','potenzaSole']],['Terra',['rotazione','gravitaTerra','inclinazione']]];
+function costruisciCarte(){
+  const dock=document.getElementById('dock'), box=document.getElementById('carte');
+  const idx=id=>LEGGI.findIndex(l=>l.id===id);
+  dock.innerHTML=GRUPPI.map(([g,ids])=>`<div class="cap"><i>${g}</i>${ids.map(id=>{const l=defLegge(id);return `<button class="dk" data-sel="${id}" aria-label="${l.nome}" aria-pressed="false"><img src="${URI(ICONE[idx(id)])}" alt=""></button>`;}).join('')}</div>`).join('');
+  dock.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||!b.dataset.sel)return; S.sel=b.dataset.sel; scelte(); aggiornaCarte(); parlaCorto(defLegge(S.sel).nome);});
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.pos!==undefined){cambia(b.dataset.legge,+b.dataset.pos);}
+    else if(b.dataset.leggi){const l=defLegge(b.dataset.leggi);parlaCorto(l.nome);}
+  });
+  scelte(); aggiornaCarte();
+}
+function scelte(){
+  const box=document.getElementById('carte'), id=S.sel, i=LEGGI.findIndex(l=>l.id===id), l=LEGGI[i];
+  const lg=`${REALE}<span>= come nella realtà</span>`;
+  box.innerHTML=`<button class="scTit" data-leggi="${l.id}" aria-label="${l.nome}"><img src="${URI(ICONE[i])}" alt=""><span>${l.nome}</span></button>
+   <div class="tre">${l.posizioni.map((p,k)=>`<button class="pos" data-legge="${l.id}" data-pos="${k}" aria-pressed="false"><img class="sim" src="${URI(SIMBOLO_POS(i,k))}" alt=""><span>${p.etichetta}</span>${p.reale?REALE:''}</button>`).join('')}</div>
+   <div class="legenda">${lg}</div>`;
+}
+function aggiornaScorri(){}
+function parlaCorto(t){ if(!S.voce||S.vocePendente)return; dici(t); }
+function aggiornaCarte(){
+  document.querySelectorAll('.pos').forEach(b=>{const on=S.pos[b.dataset.legge]===+b.dataset.pos;b.classList.toggle('attiva',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  document.querySelectorAll('.dk').forEach(b=>{const id=b.dataset.sel, sel=id===S.sel, mod=S.pos[id]!==defLegge(id).posizioni.findIndex(p=>p.reale);b.classList.toggle('sel',sel);b.classList.toggle('mod',mod);b.setAttribute('aria-pressed',sel?'true':'false');});
+}
+// ---------- filmato della legge 1 (Gravità del Sole): 8 secondi, 3 fotogrammi: prima, adesso, dopo ----------
+const FILMATO={dur:8,tagli:[0,1.5,4.5]};
+S.filmato=null;
+function avviaFilmato(tipo){S.filmato={tipo,t0:S.t,visto:-1};aggiornaFilmato();}
+function fermaFilmato(){S.filmato=null;aggiornaFilmato();}
+function aggiornaFilmato(){
+  const el=document.getElementById('filmato'); if(!el)return;
+  const F=S.filmato;
+  if(F&&S.t-F.t0>=FILMATO.dur)S.filmato=null;
+  if(!S.filmato){el.classList.remove('on');el.dataset.f='';return;}
+  const e=S.t-S.filmato.t0; let f=0; for(let k=0;k<3;k++)if(e>=FILMATO.tagli[k])f=k;
+  if(S.filmato.visto!==f){
+    const im=el.querySelectorAll('.fr'), nuova=im[f%2];
+    nuova.style.setProperty('--u','url("'+URI('legge1-'+S.filmato.tipo+'-'+(f+1))+'")');
+    im.forEach(x=>x.classList.remove('v')); nuova.classList.add('v');
+    if(S.filmato.visto<0){nuova.style.animation='none';void nuova.offsetWidth;nuova.style.animation='';}
+    S.filmato.visto=f; el.dataset.f=String(f+1);
+  }
+  el.classList.add('on');
+}
+// ---------- il livello si salva: le leggi già provate; quando le 7 sono provate il gioco è finito e arriva il badge ----------
+S.provate=[]; try{const m=JSON.parse(localStorage.getItem('capo-liv')||'[]'); if(Array.isArray(m))S.provate=m.filter(x=>typeof x==='string');}catch(e){}
+function capoProva(id,reale){
+  if(reale||S.provate.includes(id))return;
+  S.provate.push(id); try{localStorage.setItem('capo-liv',JSON.stringify(S.provate));}catch(e){}
+  if(S.provate.length>=7&&!S.finito){S.finito=true; setTimeout(premioFinale,9000);}
+}
+// il badge si dà una volta sola, come ultima cosa: la consegna la disegna il gioco (window.PREMIAZIONE), il video di Einstein lo fa partire il menu
+function premioFinale(){ try{localStorage.setItem('capo-finita','1');}catch(e){} }
+window.PREMIAZIONE=function(b){
+  if(document.getElementById('premio'))return true;
+  const d=document.createElement('div'); d.id='premio'; d.setAttribute('role','button'); d.setAttribute('aria-label','Avanti');
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(36,28,18,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;cursor:pointer';
+  d.innerHTML='<div style="width:min(560px,66vw);animation:invita 1.3s ease-in-out infinite;border-radius:24px">'+b[2].replace('<svg','<svg style="width:100%;height:auto;border-radius:22px;border:6px solid #FFC300"')+'</div>'
+   +'<div style="font:700 clamp(26px,4vw,44px)/1.2 system-ui,sans-serif;color:#fffdf5;text-align:center;padding:0 24px">'+b[1]+'</div>'
+   +'<div style="width:96px;height:96px;border-radius:50%;background:#3fa34d;border:6px solid #fffdf5;display:flex;align-items:center;justify-content:center"><svg width="56" height="44" viewBox="0 0 56 44"><path d="M6 22H46M30 6L46 22L30 38" fill="none" stroke="#fffdf5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  d.onclick=()=>{d.remove(); if(window.EJ&&window.EJ.consegnaOra)window.EJ.consegnaOra();};
+  document.body.appendChild(d); return true;
+};
+function aggiornaStelle(){document.getElementById('nStelle').textContent=S.stelle.filter(Boolean).length+'/'+S.stelle.length;}
+const svgStella='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6L5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23c" stroke="#b98312" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const svgStellaVuota='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6L5.7 21l1.5-7L2 9.3l7-.8z" fill="#e6d7b0" stroke="#b9a468" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+function apriSfide(){
+  document.getElementById('listaSfide').innerHTML=TS.sfide.map((t,i)=>`<div class="sfida ${S.stelle[i]?'vinta':''}"><div class="num">${i+1}</div><span>${t}</span>${S.stelle[i]?svgStella:svgStellaVuota}</div>`).join('');
+  document.getElementById('conferma').style.display='none';
+  document.getElementById('modale').style.display='flex';
+}
+
+// ---------- Einstein SVG ----------
+function disegnaEinsteinSvg(){ document.getElementById('imgEinstein').src=URI('einstein-'+(S.einstein.posa||'ecco-perche')); }
+
+// ---------- disegno ----------
+const cvS=document.getElementById('cvSpazio'), cvP=document.getElementById('cvPP');
+const gS_=cvS.getContext('2d'), gP_=cvP.getContext('2d');
+let dims={sw:300,sh:300,pw:400,ph:400,dpr:1};
+function ridimensiona(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const aS=cvS.parentElement, aP=cvP.parentElement;
+  dims={sw:Math.max(120,aS.clientWidth),sh:Math.max(100,aS.clientHeight),pw:Math.max(200,aP.clientWidth),ph:Math.max(200,aP.clientHeight),dpr};
+  cvS.width=dims.sw*dpr; cvS.height=dims.sh*dpr; cvP.width=dims.pw*dpr; cvP.height=dims.ph*dpr;
+  gS_.setTransform(dpr,0,0,dpr,0,0); gP_.setTransform(dpr,0,0,dpr,0,0);
+  cvS.style.width=dims.sw+'px'; cvS.style.height=dims.sh+'px'; cvP.style.width=dims.pw+'px'; cvP.style.height=dims.ph+'px';
+  aggiornaScorri();
+}
+// ---------- disegni SVG di Anna Maria (stile Reus 2) ----------
+const IMG={}, NAT={}, RAST=new Map();
+for(const k in SVGA){
+  const m=SVGA[k].match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); NAT[k]=[+m[1],+m[2]];
+  const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SVGA[k]); IMG[k]=im;
+}
+const URI=k=>IMG[k].src;
+let _pr=false;
+const pronte=()=>_pr||(_pr=Object.keys(IMG).every(k=>IMG[k].complete&&IMG[k].naturalWidth>0));
+// ogni disegno viene preparato una volta sola alla misura giusta (nitido) e poi ricopiato
+function ras(k,wpx){
+  const im=IMG[k]; if(!im||!im.complete||!im.naturalWidth)return null;
+  const w=Math.max(4,Math.round(wpx*dims.dpr/4)*4), key=k+'|'+w;
+  let c=RAST.get(key); if(c)return c;
+  if(RAST.size>150)RAST.clear();
+  const h=Math.max(1,Math.round(w*NAT[k][1]/NAT[k][0]));
+  c=document.createElement('canvas'); c.width=w; c.height=h;
+  c.getContext('2d').drawImage(im,0,0,w,h); RAST.set(key,c); return c;
+}
+// x,y = dove va il punto di appoggio; sc = pixel per unita del disegno; ax,ay = il punto di appoggio dentro il disegno
+function put(g,k,x,y,sc,ax,ay,al){
+  const n=NAT[k]; if(!n)return; if(al===undefined)al=1; if(al<=0.004)return;
+  const w=n[0]*sc, c=ras(k,w); if(!c)return;
+  const pa=g.globalAlpha; g.globalAlpha=pa*al; g.drawImage(c,x-(ax||0)*sc,y-(ay||0)*sc,w,n[1]*sc); g.globalAlpha=pa;
+}
+const NOMIT=['olmo','viola','berto'], CAPPELLO_Y=[110,88,64], KPERS=[2.0,2.0,1.6];
+// la scena e' disegnata su 1600x900: si adatta al riquadro tenendo il fondo sul prato
+function mis(W,H){
+  const Sc=Math.max(W/1600,H/900), ox=(W-1600*Sc)/2, oy=H-900*Sc;
+  const cs=Math.min(Sc*1.6,W*0.0017,H*0.0026);
+  const th=Math.min(H*0.62,W*0.5), tw=th*240/640;
+  return {Sc,ox,oy,cs,piedi:oy+805*Sc,term:{x:W-tw-6,y:H*0.12,w:tw,h:th}};
+}
+// strati a sfumatura (mare a sinistra, sabbia): si preparano una volta per misura
+const STRATI=new Map();
+function strato(nome,W,H,costruisci){
+  const key=nome+'|'+W+'|'+H+'|'+dims.dpr; let c=STRATI.get(key); if(c)return c;
+  if(STRATI.size>8)STRATI.clear();
+  c=document.createElement('canvas'); c.width=Math.round(W*dims.dpr); c.height=Math.round(H*dims.dpr);
+  const x=c.getContext('2d'); x.setTransform(dims.dpr,0,0,dims.dpr,0,0);
+  if(!pronte())return c;
+  costruisci(x); STRATI.set(key,c); return c;
+}
+function sfuma(x,W,H,da,a){const gr=x.createLinearGradient(da*W,0,a*W,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=gr;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';}
+let seme=7; const rnd=()=>{seme=(seme*16807)%2147483647;return seme/2147483647;};
+const STELLE=Array.from({length:70},()=>({x:rnd(),y:rnd(),r:0.5+rnd()*1.5,f:rnd()*6}));
+let viewR=1.4;
+
+function disegnaSpazio(){
+  const g=gS_, W=dims.sw, H=dims.sh;
+  const bg=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.75);
+  bg.addColorStop(0,'#27386f'); bg.addColorStop(1,'#0a0f2e'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  STELLE.forEach(s=>{g.globalAlpha=0.5+0.4*Math.sin(S.tAnim*0.6+s.f);g.fillStyle='#fff6d6';g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,7);g.fill();});
+  g.globalAlpha=1;
+  const cx=W/2, cy=H/2, Rpx=Math.min(W,H)/2*0.9;
+  const bersaglio=Math.max(1.4,S.D*1.22);
+  viewR+=(bersaglio-viewR)*0.03;
+  const u=Rpx/viewR;
+  g.strokeStyle='rgba(255,240,200,.45)'; g.lineWidth=2; g.setLineDash([7,7]); g.beginPath(); g.arc(cx,cy,u,0,7); g.stroke(); g.setLineDash([]);
+  const tr=S.traccia;
+  for(let i=1;i<tr.length;i++){g.strokeStyle=`rgba(255,220,150,${i/tr.length*0.5})`;g.lineWidth=3;g.beginPath();g.moveTo(cx+tr[i-1].x*u,cy-tr[i-1].y*u);g.lineTo(cx+tr[i].x*u,cy-tr[i].y*u);g.stroke();}
+  const sr=0.19*u*Math.pow(S.leggi.grandezzaSole,0.9);
+  const P=S.leggi.potenzaSole;
+  const sk=P<0.9?'sole-debole':P>1.2?'sole-fortissimo':'sole-normale';
+  const nucleo={'sole-debole':81,'sole-normale':89,'sole-fortissimo':125}[sk];
+  put(g,sk,cx,cy,(2*sr/nucleo),100,100);
+  const p=S.pos2||{x:S.D,y:0};
+  const ex=cx+p.x*u, ey=cy-p.y*u;
+  const er=clamp(0.11*u,14,30);
+  const sunDir=Math.atan2(-p.y,-p.x);
+  const cas=sunDir+S.rel;
+  const ez=er*2/0.7/400;
+  { const G=S.leggi.gravitaSole; g.save(); g.lineCap='round';
+    if(G===0){ g.setLineDash([4,26]); g.strokeStyle='rgba(180,190,220,.45)'; g.lineWidth=3; }
+    else { g.strokeStyle=G>1?'rgba(255,170,70,.95)':'rgba(255,236,170,.8)'; g.lineWidth=G>1?9:3.5; }
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(ex,ey); g.stroke(); g.restore(); }
+  put(g,'terra-aria',ex,ey,ez,200,200);
+  g.save(); g.translate(ex,ey); g.rotate(-cas); put(g,'terra-gira',0,0,ez,200,200); g.restore();
+  g.save(); g.translate(ex,ey); g.rotate(-sunDir+Math.PI*3/4); put(g,'terra-luce',0,0,ez,200,200); g.restore();
+  const inc=S.leggi.inclinazione*Math.PI/180;
+  g.strokeStyle='#ffe9a8'; g.lineWidth=2.5; g.lineCap='round'; g.beginPath();
+  g.moveTo(ex-Math.sin(inc)*er*1.9,ey+Math.cos(inc)*er*1.9); g.lineTo(ex+Math.sin(inc)*er*1.9,ey-Math.cos(inc)*er*1.9); g.stroke();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(ex+Math.sin(inc)*er*1.9,ey-Math.cos(inc)*er*1.9,2.6,0,7); g.fill();
+  g.save(); g.translate(ex+Math.cos(-cas)*er*0.96,ey+Math.sin(-cas)*er*0.96); g.rotate(-cas+Math.PI/2);
+  put(g,'casetta',0,0,er*0.95/120,60,112); g.restore();
+}
+
+function coloriCielo(){
+  const Hh=S.H;
+  let top=[63,169,232], bot=[203,236,247];
+  const deb=clamp((0.95-Hh)/0.4,0,1);
+  top=mixC(top,[226,110,60],deb); bot=mixC(bot,[250,196,106],deb);
+  const forte=clamp((Hh-1.15)/0.55,0,1);
+  top=mixC(top,[255,243,190],forte); bot=mixC(bot,[255,255,236],forte);
+  const l=smooth(clamp((S.luzVis-0.1)/0.7,0,1));
+  top=mixC([14,20,62],top,l); bot=mixC([46,56,116],bot,l);
+  const al=clamp(1-Math.abs(S.luzVis-0.4)/0.35,0,1)*0.55*(1-forte);
+  bot=mixC(bot,[246,142,92],al);
+  return {top,bot};
+}
+const nuvole=[{x:0.15,y:0.2,s:1,v:0.004},{x:0.55,y:0.3,s:0.8,v:0.003},{x:0.85,y:0.15,s:1.2,v:0.005}];
+function disegnaNuvola(g,x,y,s,col){
+  g.fillStyle=col; g.beginPath();
+  [[0,0,22],[24,-8,26],[52,0,22],[26,6,22]].forEach(c=>{g.moveTo(x+c[0]*s+c[2]*s,y+c[1]*s);g.arc(x+c[0]*s,y+c[1]*s,c[2]*s,0,7);});
+  g.fill();
+}
+function suGround(W,H){const p=mis(W,H).piedi;return x=>p;}
+
+function disegnaTerrestre(g,c,cs,fx,fy,i){
+  const z=c.mood, t=S.tAnim;
+  const gelo=z==='gelo', freddo=z==='freddo', caldo=z==='caldo', cald2=z==='caldissimo';
+  const fluttua=S.g<0.03, spiral=S.rotEff>3, sonno=S.luzVis<0.28&&!spiral&&!gelo;
+  const parlaOra=S.fumetto&&S.fumetto.chi===i&&S.fumetto.modo==='fumetto';
+  const tremito=(gelo||freddo)&&!RID?Math.sin(t*34+i)*cs*3*(gelo?1.4:0.7):0;
+  let m='normale';
+  if(spiral)m='spirale'; else if(fluttua)m='galleggia'; else if(gelo)m='gelo'; else if(sonno&&!(S.occhi>0))m='sonno';
+  else if(cald2)m='caldissimo'; else if(caldo)m='caldo'; else if(freddo)m='freddo';
+  const bob=c.cam&&!fluttua?Math.abs(Math.sin(t*10+i))*cs*4:0;
+  const squash=parlaOra&&!RID?1+0.025*Math.sin(t*14):1;
+  const sh=1-Math.min(0.5,c.y*1.4);
+  put(g,'ombra',fx,fy+2,cs*130*sh/100,50,10);
+  g.save(); g.translate(fx+tremito,fy-bob); g.scale(1,squash);
+  g.save();g.shadowColor='rgba(30,20,10,.7)';g.shadowBlur=Math.max(3,cs*5);put(g,NOMIT[i]+'-'+m,0,0,cs*KPERS[i],60,190);g.restore();
+  g.restore();
+}
+
+function disegnaPP(){
+  const g=gP_, W=dims.pw, H=dims.ph;
+  const M=mis(W,H), Sc=M.Sc, X=x=>M.ox+x*Sc, Y=y=>M.oy+y*Sc, cs=M.cs, piedi=M.piedi;
+  const gy=()=>piedi;
+  const u=Math.min(W*0.082,H*0.095);
+  const B=S.luzVis*Math.min(1.6,S.H);
+  const l=smooth(clamp((S.luzVis-0.1)/0.7,0,1));
+  const forte=clamp((S.H-1.15)/0.55,0,1), deb=clamp((0.95-S.H)/0.4,0,1);
+  // cielo: il disegno + una tinta (notte, tramonto, luce forte)
+  g.fillStyle='#7bb7dc'; g.fillRect(0,0,W,H);
+  put(g,'cielo',M.ox,M.oy,Sc,0,0);
+  const velo=(c1,c2,a)=>{if(a<0.01)return;const gr=g.createLinearGradient(0,0,0,H*0.8);gr.addColorStop(0,`rgba(${c1[0]},${c1[1]},${c1[2]},${a})`);gr.addColorStop(1,`rgba(${c2[0]},${c2[1]},${c2[2]},${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);};
+  velo([226,110,60],[250,196,106],deb*l*0.75);
+  velo([255,243,190],[255,255,236],forte*l*0.7);
+  const al=clamp(1-Math.abs(S.luzVis-0.4)/0.35,0,1)*0.55*(1-forte);
+  if(al>0.01){const gr=g.createLinearGradient(0,H*0.2,0,H*0.8);gr.addColorStop(0,'rgba(246,142,92,0)');gr.addColorStop(1,`rgba(246,142,92,${al})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+  velo([14,20,62],[46,56,116],(1-l)*0.93);
+  const noch=clamp((0.3-S.luzVis)/0.25,0,1);
+  if(noch>0.01)STELLE.forEach(s=>{g.globalAlpha=noch*(0.5+0.5*Math.sin(S.tAnim*0.8+s.f));g.fillStyle='#fff8dc';g.beginPath();g.arc(s.x*W,s.y*H*0.5,s.r,0,7);g.fill();});
+  g.globalAlpha=1;
+  // sole
+  const rel=S.rel, vis=Math.cos(rel);
+  if(vis>-0.15){
+    const raggio=Math.max(4,0.075*H*S.leggi.grandezzaSole/S.D);
+    const sx=W/2+Math.sin(rel)*W*0.46, sy=H*0.6-Math.cos(rel)*H*0.48;
+    const P=S.leggi.potenzaSole, sk=P<0.9?'sole-debole':P>1.2?'sole-fortissimo':'sole-normale';
+    const nucleo={'sole-debole':81,'sole-normale':89,'sole-fortissimo':125}[sk];
+    put(g,sk,sx,sy,(2*raggio/nucleo),100,100);
+  }
+  // colline
+  put(g,'colline-lontane',X(0),Y(215),2*Sc,0,0);
+  put(g,'colline-medie',X(0),Y(330),2*Sc,0,0);
+  put(g,'colline-vicine',X(0),Y(420),2*Sc,0,0);
+  g.fillStyle='rgba(236,240,246,0.3)';g.fillRect(0,0,W,H);
+  // mare a sinistra (con bordo sfumato)
+  g.drawImage(strato('mare',W,H,x=>{
+    const ks=(1000/300)*Sc*0.55, tw=300*ks, th=120*ks, tx0=0.2*W-0.52*tw, yTop=Y(422)-0.5*th, n=Math.ceil((Y(585)-Y(422))/(0.5*th));
+    for(let r=0;r<n;r++)for(let c=-2;c<=4;c++){const px=tx0+c*tw; if(px+tw<0||px>W*0.5)continue; put2(x,(r===0&&c===0)?'mare-barchetta':'mare-acqua',px,yTop+r*0.5*th,ks,0,0);}
+    sfuma(x,W,H,0.32,0.44);
+  }),0,0,W,H);
+  put(g,'prato',X(0),Y(575),Sc,0,0);
+  g.drawImage(strato('riva',W,H,x=>{put2(x,'riva',X(0),Y(560),Sc,0,0);sfuma(x,W,H,0.33,0.52);}),0,0,W,H);
+  // stagioni: tinta e foglie / neve
+  const tipoSt=S.leggi.inclinazione<5?'estate':nomeStagione();
+  put(g,'velo-autunno',X(0),Y(0),Sc,0,0,S.aut);
+  put(g,'velo-inverno',X(0),Y(0),Sc,0,0,S.neve*0.85);
+  put(g,'foglie-terra',X(0),Y(575),Sc,0,0,S.aut);
+  put(g,'neve-terra',X(0),Y(575),Sc,0,0,S.neve);
+  // fiori
+  const aperti=B>0.55&&S.H>0.8&&S.neve<0.5;
+  const TF=['fiore-papavero','fiore-girasole','fiore-margherita','fiore-violetta'], SF=[0.5,0.62,0.55,0.5];
+  [[0.43,0,745],[0.48,1,800],[0.53,2,760],[0.6,3,830],[0.66,0,790],[0.9,1,840],[0.45,3,835],[0.57,0,815]].forEach(([fx,k,fy])=>{
+    if(S.neve>0.7)return;
+    put(g,'ciuffo',fx*W,Y(fy)+2,0.55*Sc*1.6,50,36);
+    put(g,TF[k]+(aperti?'-aperto':'-chiuso'),fx*W,Y(fy),SF[k]*Sc*1.2,50,158,1-S.neve*1.2);
+  });
+  // albero
+  disegnaAlbero(g,W,H,M);
+  if(S.pupazzo>0.02)put(g,'pupazzo-neve',W*0.43,Y(790),1.45*Sc*S.pupazzo,50,154);
+  // festa
+  const fe=S.festa;
+  if(fe>0.02){
+    put(g,'striscione-bandierine',W*0.08,H*0.17,W*0.84/400,0,0,fe);
+    const tx=S.terr[1].x*W+cs*100, ty=piedi;
+    put(g,'ombra',tx,ty+2,cs*150/100,50,10,fe);
+    put(g,'torta',tx,ty,cs*0.9,100,183,fe);
+    [['palloncino-rosso',-0.5],['palloncino-blu',0],['palloncino-giallo',0.5]].forEach(([k,o],j)=>{
+      put(g,k,tx+o*cs*110,ty-cs*0.9*120-Math.sin(S.tAnim*1.5+j)*4,cs*0.9,40,157,fe);
+    });
+  }
+  { // pallone
+    const bx2=W*S.pallone.x, by2=gy(bx2)-S.pallone.y*H;
+    const r=u*0.26; g.fillStyle='#fff'; g.beginPath(); g.arc(bx2,by2-r,r,0,7); g.fill();
+    g.fillStyle='#e2603f'; g.beginPath(); g.arc(bx2,by2-r,r,0.2,1.5); g.lineTo(bx2,by2-r); g.fill();
+    g.fillStyle='#4aa3e0'; g.beginPath(); g.arc(bx2,by2-r,r,3.3,4.6); g.lineTo(bx2,by2-r); g.fill();
+  }
+  S.terr.forEach((c,i)=>{
+    const x=c.x*W, y=gy(x)-c.y*H;
+    S.headF[i]=(190-CAPPELLO_Y[i])*cs/H;
+    disegnaTerrestre(g,c,cs,x,y,i);
+  });
+  const buio=(1-S.luzVis)*0.3; if(buio>0.01){g.fillStyle=`rgba(8,16,60,${buio})`;g.fillRect(0,0,W,H);}
+  if(S.H<0.85){g.fillStyle=`rgba(240,120,50,${clamp((0.85-S.H)*0.35,0,0.22)*S.luzVis})`;g.fillRect(0,0,W,H);}
+  const glare=clamp((B-1.25)*0.45,0,0.5); if(glare>0.01){g.fillStyle=`rgba(255,250,205,${glare})`;g.fillRect(0,0,W,H);}
+  if(S.zona==='gelo'||S.zona==='freddo'){
+    if(S.fiocchi.length<(S.zona==='gelo'?50:20))S.fiocchi.push({x:Math.random()*W,y:-5,v:20+Math.random()*30,r:1.5+Math.random()*2.2});
+  }
+  g.fillStyle='rgba(255,255,255,.9)'; S.fiocchi.forEach(f=>{g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});
+  S.confetti.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-4,-2,8,4);g.restore();});
+  disegnaCalendario(g,W,H);
+  disegnaTermometro(g,W,H);
+  disegnaFumettoDom(W);
+  aggiornaFilmato();
+}
+// come put, ma su un altro contesto (per gli strati preparati)
+function put2(x,k,px,py,sc,ax,ay){
+  const n=NAT[k], im=IMG[k]; if(!n||!im||!im.complete||!im.naturalWidth)return;
+  const w=n[0]*sc, c=ras(k,w); if(!c)return; x.drawImage(c,px-(ax||0)*sc,py-(ay||0)*sc,w,n[1]*sc);
+}
+function disegnaAlbero(g,W,H,M){
+  const st=nomeStagione(), dritta=S.leggi.inclinazione<5, tipo=dritta?'estate':st;
+  if(S.albTipo!==tipo){
+    if(S.albTipo&&S.t-S.albUltimo<0.5){S.albPrima=S.albTipo;S.albT0=S.t;}else{S.albPrima=null;}
+    S.albTipo=tipo;
+  }
+  S.albUltimo=S.t;
+  const a=S.albPrima?clamp((S.t-S.albT0)/0.6,0,1):1; if(a>=1)S.albPrima=null;
+  const sw=Math.sin(S.tAnim*0.9)*(RID?0.2:1)*0.4;
+  const x=W*0.74, y=M.oy+735*M.Sc, s=1.25*M.Sc;
+  g.save(); g.translate(x,y); g.rotate(sw*Math.PI/180);
+  if(S.albPrima)put(g,'albero-'+S.albPrima,0,0,s,120,293,1-a);
+  put(g,'albero-'+tipo,0,0,s,120,293,a);
+  g.restore();
+}
+function disegnaCalendario(g,W){
+  const cw=clamp(W*0.24,96,132), k=cw/240, ox=8, oy=8;
+  put(g,'calendario',ox,oy,k,0,0);
+  const f=S.flip, nome=IMP.mesi[S.mese], vecchio=IMP.mesi[(S.mese+11)%12];
+  g.textAlign='center'; g.fillStyle='#4c3815';
+  const adatta=(t,max,larg)=>{let px=max;for(;px>8;px--){g.font=`800 ${px}px Trebuchet MS`;if(g.measureText(t).width<=larg)break;}};
+  g.save(); g.beginPath(); g.rect(ox+14*k,oy+56*k,212*k,50*k); g.clip();
+  if(f>0.02){const kk=f>0.5?(f-0.5)*2:1-f*2, nm=f>0.5?vecchio:nome; g.translate(ox+120*k,oy+82*k);g.scale(1,Math.max(0.05,kk));adatta(nm,46*k,180*k);g.fillText(nm,0,10*k);}
+  else{adatta(nome,46*k,180*k);g.fillText(nome,ox+120*k,oy+92*k);}
+  g.restore();
+  put(g,'torta',ox+78*k,oy+196*k,0.34*k,100,183);
+  g.font=`800 ${46*k}px Trebuchet MS`; g.textAlign='left'; g.fillText('× '+S.compleanni,ox+104*k,oy+190*k);
+}
+function disegnaTermometro(g,W,H){
+  const M=mis(W,H), T=M.term, k=T.h/640;
+  put(g,'termometro-base',T.x,T.y,k,0,0);
+  const Tm=S.temp; let pos=0;
+  const bordi=[IMP.termometro.tMin,-5,8,28,38,IMP.termometro.tMax];
+  for(let i=0;i<5;i++){if(Tm>=bordi[i])pos=i+clamp((Tm-bordi[i])/(bordi[i+1]-bordi[i]),0,1);}
+  const yv=546-500*(pos/5);
+  { const cn=IMG['termometro-col'];if(cn&&cn.complete){const c=ras('termometro-col',16*k);if(c){g.drawImage(c,T.x+56*k,T.y+yv*k,16*k,(590-yv)*k);}}}
+  g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(T.x+58*k,T.y+yv*k,3*k,(580-yv)*k);
+  const idx=['gelo','freddo','giusto','caldo','caldissimo'], fc=[456,356,256,156,56];
+  idx.forEach((z,i)=>{
+    const att=i===S.zonaIdx, cx=T.x+(144+40)*k, cy=T.y+(fc[i]+40)*k, s=att?1.1:1;
+    g.save(); g.translate(cx,cy); g.scale(s,s); g.translate(-cx,-cy); put(g,'termometro-f-'+z,T.x,T.y,k,0,0); g.restore();
+  });
+  g.font='800 16px Trebuchet MS'; g.textAlign='center'; g.lineWidth=4; g.strokeStyle='rgba(40,25,10,.85)'; g.fillStyle='#fff';
+  const tt=Math.round(Tm)+'°', tyy=Math.min(T.y+T.h+18,H-5); g.strokeText(tt,T.x+T.w/2,tyy); g.fillText(tt,T.x+T.w/2,tyy);
+}
+
+function disegnaFumettoDom(W){
+  const el=document.getElementById('fumetto'), F=S.fumetto, nu=el.querySelector('.nuvola');
+  const n=el.querySelector('.nome'), tx=el.querySelector('.testo');
+  if(F&&F.modo==='fumetto'){
+    el.classList.add('parla'); nu.classList.remove('riposo');
+    const nm=IMP.terrestri[F.chi]?IMP.terrestri[F.chi].nome+':':'';
+    if(n.textContent!==nm)n.textContent=nm;
+    if(tx.textContent!==F.testo)tx.textContent=F.testo;
+    const x=S.terr[F.chi]?S.terr[F.chi].x*W:W/2; el.style.setProperty('--coda',clamp(x-24,24,W-80)+'px');
+  }else{
+    el.classList.remove('parla'); nu.classList.add('riposo');
+    if(n.textContent!=='')n.textContent='';
+    if(tx.textContent!==TS.comuni.suggerimento)tx.textContent=TS.comuni.suggerimento;
+  }
+  const b=document.getElementById('banner');
+  if(S.banner){el.classList.add('festa');b.textContent='★ '+S.banner.testo;}else el.classList.remove('festa');
+}
+let einsteinAperto=false;
+function aggiornaEinsteinDom(){
+  const e=document.getElementById('einstein'); e.classList.toggle('su',S.einstein.visibile); document.body.classList.toggle('einstein-su',S.einstein.visibile);
+  const t=document.getElementById('testoEinstein'); if(t.textContent!==S.einstein.testo)t.textContent=S.einstein.testo;
+  if(S.einstein.visibile&&S.einstein.posa)disegnaEinsteinSvg();
+  einsteinAperto=S.einstein.visibile;
+}
+function particelle(dt){
+  S.fiocchi.forEach(f=>{f.y+=f.v*dt;f.x+=Math.sin(f.y*0.05)*0.3;});
+  S.fiocchi=S.fiocchi.filter(f=>f.y<dims.ph);
+  S.confetti.forEach(p=>{p.y+=p.v*dt;p.x+=p.vx*dt;p.a+=p.w*dt;});
+  S.confetti=S.confetti.filter(p=>p.y<dims.ph+10);
+}
+function lanciaConfetti(){
+  const n=RID?30:80, cols=['#f0558f','#ffd23c','#4aa3e0','#6cc24a','#f08a2c','#a06ad8'];
+  for(let i=0;i<n;i++)S.confetti.push({x:Math.random()*dims.pw,y:-10-Math.random()*60,v:80+Math.random()*90,vx:(Math.random()-0.5)*50,a:Math.random()*6,w:(Math.random()-0.5)*(RID?2:5),c:cols[i%6]});
+}
+
+// ---------- ciclo ----------
+let ultimo=0;
+// la misura dei disegni si aggiorna dentro il fotogramma, subito prima di disegnare: mai un disegno fatto per una misura e mostrato in un'altra
+function sincro(){const aS=cvS.parentElement,aP=cvP.parentElement; if(Math.max(120,aS.clientWidth)!==dims.sw||Math.max(100,aS.clientHeight)!==dims.sh||Math.max(200,aP.clientWidth)!==dims.pw||Math.max(200,aP.clientHeight)!==dims.ph)ridimensiona();}
+window.__sfondo=function(){const W=1280,H=720,o=[];
+  {const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const M=mis(W,H),Sc=M.Sc,X=x=>M.ox+x*Sc,Y=y=>M.oy+y*Sc;
+   g.fillStyle='#7bb7dc';g.fillRect(0,0,W,H);put(g,'cielo',M.ox,M.oy,Sc,0,0);put(g,'colline-lontane',X(0),Y(215),2*Sc,0,0);put(g,'colline-medie',X(0),Y(330),2*Sc,0,0);put(g,'colline-vicine',X(0),Y(420),2*Sc,0,0);g.fillStyle='rgba(236,240,246,0.3)';g.fillRect(0,0,W,H);put(g,'prato',X(0),Y(575),Sc,0,0);o.push(c.toDataURL('image/png'));}
+  {const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2c2f3e');gr.addColorStop(1,'#3a3e52');g.fillStyle=gr;g.fillRect(0,0,W,H);o.push(c.toDataURL('image/png'));}
+  return o;};
+function ciclo(ts){
+  sincro();
+  if(!ultimo)ultimo=ts;
+  let dt=Math.min((ts-ultimo)/1000,0.1); ultimo=ts;
+  S.avanzando=false;
+  while(dt>1e-6){const d=Math.min(dt,T.passoMax);step(d);dt-=d;}
+  disegnaSpazio(); disegnaPP(); aggiornaEinsteinDom();
+  requestAnimationFrame(ciclo);
+}
+
+// ---------- interfaccia ----------
+function avvia(){
+  document.getElementById('logoSole').src=URI('sole-normale'); document.documentElement.style.setProperty('--bub','url("'+URI('fumetto')+'")');
+  disegnaEinsteinSvg(); costruisciCarte(); aggiornaStelle(); ridimensiona();
+  window.addEventListener('resize',ridimensiona);
+  document.getElementById('bRimetti').onclick=()=>{rimettiAPosto();};
+  document.getElementById('bSfide').onclick=apriSfide;
+  document.getElementById('bChiudi').onclick=()=>{document.getElementById('modale').style.display='none';};
+  document.getElementById('bRicomincia').onclick=()=>{document.getElementById('conferma').style.display='block';};
+  document.getElementById('noAzzera').onclick=()=>{document.getElementById('conferma').style.display='none';};
+  document.getElementById('siAzzera').onclick=()=>{S.stelle.fill(false);salvaStelle();aggiornaStelle();apriSfide();};
+  document.getElementById('bAscolta').onclick=()=>{if(S.einstein.testo)parla(S.einstein.testo,3);};
+  document.getElementById('bCapito').onclick=()=>{S.einstein.posa='pollice';disegnaEinsteinSvg();S.einstein.visibile=false;aggiornaEinsteinDom();};
+  const bV=document.getElementById('bVoce');
+  bV.onclick=()=>{S.voce=!S.voce;bV.classList.toggle('spento',!S.voce);bV.setAttribute('aria-pressed',S.voce);bV.setAttribute('aria-label',S.voce?'Voce accesa':'Voce spenta');
+    document.getElementById('icoVoce').innerHTML=S.voce?'<path d="M4 11h5l7-6v20l-7-6H4z" fill="#3b2415"/><path d="M20 10q4 5 0 10M23 7q7 8 0 16" stroke="#3b2415" stroke-width="2.5" fill="none" stroke-linecap="round"/>':'<path d="M4 11h5l7-6v20l-7-6H4z" fill="#3b2415"/><path d="M20 10l8 10M28 10l-8 10" stroke="#e2603f" stroke-width="3" stroke-linecap="round"/>';
+    if(!S.voce)fermaVoce(); musica(); };
+  step(0.01);
+  requestAnimationFrame(ciclo);
+}
+
+// ---------- interfaccia di collaudo ----------
+function statoOggetto(){
+  const h=S.storico; let sov=0; for(let i=1;i<h.length;i++){if(h[i-1].t1===null||h[i].t0<h[i-1].t1-1e-9)sov++;}
+  return {
+    tempo:S.t, leggi:{...S.leggi}, posizioni:{...S.pos},
+    distanza:S.D, anno:S.anno, mese:S.mese, nomeMese:IMP.mesi[S.mese], meseDurata:S.anno/12, durataGiorno:T.giornoBase/Math.max(S.rotEff,1e-6),
+    rotazioneEffettiva:S.rotEff, luce:S.luz, luceVista:S.luzVis, notte:S.luzVis<0.3,
+    calore:S.H, luminosita:S.luzVis*Math.min(1.6,S.H), temperatura:S.temp, temperaturaObiettivo:S.tempObiettivo,
+    termometro:S.zona, peso:S.g, stagione:nomeStagione(), albero:(S.leggi.inclinazione<5?'estate':nomeStagione()), neve:S.neve,
+    compleanni:S.compleanni, festa:S.mese===IMP.meseCompleanno,
+    sole:{raggioCielo:0.075*S.leggi.grandezzaSole/S.D, colore:S.leggi.potenzaSole<0.9?'arancione':S.leggi.potenzaSole>1.2?'bianco':'giallo'},
+    cielo:{colore:rgb(coloriCielo().top), arancione:S.H<0.85&&S.luzVis>0.5, abbagliante:S.H>1.3&&S.luzVis>0.5},
+    frase:S.fumetto?S.fumetto.testo:'', chiFrase:S.fumetto?(IMP.terrestri[S.fumetto.chi]?IMP.terrestri[S.fumetto.chi].nome:'Einstein'):'', tipoFrase:S.fumetto?S.fumetto.tipo:'',
+    storico:S.storico.map(x=>({...x})), sovrapposizioni:sov, coda:S.coda.length,
+    einstein:{visibile:S.einstein.visibile,testo:S.einstein.testo},
+    terrestri:S.terr.map(c=>({nome:IMP.terrestri[c.i].nome,x:c.x,y:c.y,umore:c.mood,inSpiaggia:c.x<0.5,galleggia:S.g<0.03,occhiASpirale:S.rotEff>3,
+      cappelloInTesta:!c.hat.libero,cappelloY:c.hat.libero?c.hat.y:0})),
+    filmato:S.filmato?{tipo:S.filmato.tipo,fotogramma:+(document.getElementById('filmato').dataset.f||0)}:null, selezionata:S.sel,
+    pallone:{y:S.pallone.y}, voce:S.voce, stelle:[...S.stelle], nStelle:S.stelle.filter(Boolean).length,
+    libero:S.libero, errori:[...erroriPagina], normalita:S.normalitaVolte
+  };
+}
+window.gioco = {
+  stato:statoOggetto,
+  imposta(legge,posizione){const k=risolviPosizione(legge,posizione);if(k<0)throw new Error('posizione non valida: '+legge+' '+posizione);if(typeof LEGGI!=='undefined'&&LEGGI.some(l=>l.id===legge)){S.sel=legge;document.querySelectorAll('.dk.invita').forEach(b=>b.classList.remove('invita'));const mn=document.getElementById('manina');if(mn)mn.remove();document.getElementById('dock').classList.remove('avvio');}const r_=cambia(legge,k);try{scelte();aggiornaCarte();}catch(e){}return r_;},
+  avanza(sec){S.avanzando=true;let r=+sec||0;while(r>1e-9){const d=Math.min(r,T.passoMax);step(d);r-=d;}S.avanzando=false;aggiornaEinsteinDom();disegnaSpazio();disegnaPP();},
+  rimettiAPosto(){rimettiAPosto();},
+  impostazioni:IMPOSTAZIONI,
+  pronto(){return pronte();},
+  geometria(){
+    const r=el=>{const q=el.getBoundingClientRect();return {x0:q.left,y0:q.top,x1:q.right,y1:q.bottom};};
+    const cp=cvP.getBoundingClientRect(), W=dims.pw, H=dims.ph, M=mis(W,H);
+    const terr=S.terr.map(c=>{const x=c.x*W, y=M.piedi-c.y*H; return {x0:cp.left+x-52*M.cs*KPERS[S.terr.indexOf(c)],x1:cp.left+x+52*M.cs*KPERS[S.terr.indexOf(c)],y0:cp.top+y-176*M.cs*(KPERS[S.terr.indexOf(c)]/1.15),y1:cp.top+y};});
+    const term={x0:cp.left+M.term.x,x1:cp.left+M.term.x+M.term.w,y0:cp.top+M.term.y,y1:cp.top+M.term.y+M.term.h};
+        const f=document.getElementById('fumetto'), n=f.querySelector('.nuvola');
+    return {terrestri:terr,termometro:term,canvasPP:{x0:cp.left,y0:cp.top,x1:cp.right,y1:cp.bottom},fumetto:r(f),nuvola:r(n),einstein:r(document.getElementById('einstein')),spazio:r(document.getElementById('spazio')),carte:r(document.getElementById('carte'))};
+  }
+};
+avvia();
+})();
+</script>
+</body>
+</html>
