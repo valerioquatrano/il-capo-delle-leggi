@@ -209,7 +209,6 @@ const IMPOSTAZIONI = {
   // Una legge = 3 posizioni. "reale" = la posizione "come nella realtà".
   leggi:[
     {id:'gravitaSole', nome:'Gravità del Sole', posizioni:[{chiave:'spenta',etichetta:'Spenta',valore:0},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'fortissima',etichetta:'Fortissima',valore:1.6}]},
-    {id:'distanza', nome:'Distanza dal Sole', posizioni:[{chiave:'vicina',etichetta:'Vicina',valore:0.75},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'lontana',etichetta:'Lontana',valore:1.4}]},
     {id:'rotazione', nome:'Rotazione della Terra', posizioni:[{chiave:'ferma',etichetta:'Ferma',valore:0},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'velocissima',etichetta:'Velocissima',valore:6}]},
     {id:'grandezzaSole', nome:'Grandezza del Sole', posizioni:[{chiave:'piccolo',etichetta:'Piccolo',valore:0.6},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'gigante',etichetta:'Gigante',valore:1.7}]},
     {id:'potenzaSole', nome:'Potenza del Sole', posizioni:[{chiave:'debole',etichetta:'Debole',valore:0.6},{chiave:'normale',etichetta:'Normale',valore:1,reale:true},{chiave:'fortissimo',etichetta:'Fortissimo',valore:1.8}]},
@@ -217,7 +216,7 @@ const IMPOSTAZIONI = {
     {id:'inclinazione', nome:'Inclinazione della Terra', posizioni:[{chiave:'dritta',etichetta:'Dritta',valore:0},{chiave:'normale',etichetta:'Normale',valore:23,reale:true},{chiave:'inclinata',etichetta:'Molto inclinata',valore:60}]}
   ],
   // Ordine di importanza delle lamentele quando cambiano più leggi.
-  ordineLamentela:['gravitaSole','gravitaTerra','rotazione','distanza','grandezzaSole','potenzaSole','inclinazione']
+  ordineLamentela:['gravitaSole','gravitaTerra','rotazione','grandezzaSole','potenzaSole','inclinazione']
 };
 </script>
 
@@ -226,9 +225,7 @@ const IMPOSTAZIONI = {
 const TESTI = {
   leggi:{
     'gravitaSole.spenta':{s:'Ehi, chi ha spento il Sole?!', l:'Siamo al Polo Nord! Brrr!', e:'Un filo invisibile tiene la Terra vicina al Sole. Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!'},
-    'gravitaSole.fortissima':{s:'Ehi, ci avviciniamo al Sole!', l:'Che caldo! Il gelato si scioglie!', e:'Il filo tira più forte: la Terra si avvicina e fa più caldo.'},
-    'distanza.vicina':{s:'Ehi, che caldo!', l:'Un altro compleanno? Basta torte!', e:'Il Sole è più vicino. La Terra fa il giro più veloce, e il compleanno arriva prima!'},
-    'distanza.lontana':{s:'Ehi, il Sole è più piccolo?', l:'Brrr! Il compleanno non arriva mai!', e:'Il Sole è più lontano. La Terra fa il giro più lento, e il compleanno arriva dopo!'},
+    'gravitaSole.fortissima':{s:'Ehi, ci avviciniamo al Sole!', l:'Che caldo! Il gelato si scioglie!', e:'Il filo tira più forte: la Terra si avvicina al Sole e fa più caldo. Il giro è più veloce, e il compleanno arriva prima!'},
     'rotazione.ferma.giorno':{s:'Ehi, il Sole si è fermato!', l:'Il Sole è incollato al cielo!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, da un lato è sempre di giorno.'},
     'rotazione.ferma.notte':{s:'Ehi, non arriva la mattina?', l:'Qui è notte da una settimana!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, da un lato è sempre buio.'},
     'rotazione.velocissima':{s:'Wooo, che giravolta!', l:'Buongiorno! Buonanotte! Basta giostra!', e:'Se la Terra gira più in fretta, i giorni sono cortissimi.'},
@@ -260,7 +257,6 @@ const TESTI = {
     richFreddo4:'Ho il naso blu! Avvicinaci al Sole!',
     desertoNasce:'Dov’è finita la barchetta? Qui è tutto sabbia!',
     ghiaccioNasce:'Brrr! Sotto i piedi c’è solo ghiaccio!',
-    sfida:'Bravo! Sfida completata!',
     suggerimento:'Tocca un tondo e cambia una legge!'
   },
   sfide:[
@@ -334,7 +330,7 @@ function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'p
 function durataFrase(t){return Math.max(IMP.fumetti.durataMinima,t.length*IMP.fumetti.secondiPerCarattere);}
 function accoda(it,fronte){ (fronte?S.coda.unshift(it):S.coda.push(it)); }
 // ---------- voci registrate (skill elevenlabs): mai la voce del browser; senza il file il personaggio resta zitto col fumetto ----------
-const VOCI={"Ehi, chi ha spento il Sole?!": "e-0dc56e571c.mp3", "Siamo al Polo Nord! Brrr!": "e-6d9bfc9152.mp3", "Un filo invisibile tiene la Terra vicina al Sole.": "e-16cfcd5228.mp3", "Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!": "e-09b2efa58d.mp3", "Ehi, ci avviciniamo al Sole!": "e-0f91834070.mp3", "Che caldo! Il gelato si scioglie!": "e-f5bb4ad914.mp3", "Il filo tira più forte: la Terra si avvicina e fa più caldo.": "e-33074e3fe3.mp3", "Ehi, che caldo!": "e-ab896213ae.mp3", "Un altro compleanno? Basta torte!": "e-3b412fc19c.mp3", "Il Sole è più vicino.": "e-eba071fb5f.mp3", "La Terra fa il giro più veloce, e il compleanno arriva prima!": "e-0363318eb3.mp3", "Ehi, il Sole è più piccolo?": "e-785e2f8978.mp3", "Brrr! Il compleanno non arriva mai!": "e-f6e5279b89.mp3", "Il Sole è più lontano.": "e-911f1ff780.mp3", "La Terra fa il giro più lento, e il compleanno arriva dopo!": "e-199ca8f704.mp3", "Ehi, il Sole si è fermato!": "e-e5a31c44f8.mp3", "Il Sole è incollato al cielo!": "e-07668ae9d2.mp3", "La Terra gira come una trottola: un giro è un giorno.": "e-01cb248c0d.mp3", "Se si ferma, da un lato è sempre di giorno.": "e-f362b17298.mp3", "Ehi, non arriva la mattina?": "e-736240618a.mp3", "Qui è notte da una settimana!": "e-331e5477c7.mp3", "Se si ferma, da un lato è sempre buio.": "e-78e6b12510.mp3", "Wooo, che giravolta!": "e-e4a22225d0.mp3", "Buongiorno! Buonanotte! Basta giostra!": "e-f4401bbf6c.mp3", "Se la Terra gira più in fretta, i giorni sono cortissimi.": "e-3cfef5b2da.mp3", "Ehi, dov’è il Sole grande?": "e-7d4f7f97ed.mp3", "Il Sole è una pallina!": "e-d4e9284051.mp3", "Un Sole più piccolo dà meno luce e meno calore.": "e-fd11dd6dbc.mp3", "Quello vero è enorme!": "e-f46bd41d05.mp3", "Ehi, il Sole si gonfia!": "e-20f20c0096.mp3", "Il Sole è mezzo cielo! Tutti al mare!": "e-170fa29d4e.mp3", "Un Sole più grande dà più luce e più calore.": "e-ff7326942c.mp3", "Ehi, la luce è più debole!": "e-60a87052b5.mp3", "Sembra sempre ora di cena!": "e-79e68abb97.mp3", "Il Sole è una stella.": "e-bec1d2918b.mp3", "Se brilla meno, c’è meno luce e meno calore.": "e-7a9e77b6f3.mp3", "Ehi, che luce fortissima!": "e-1df6cb678e.mp3", "Occhiali da sole! Tutti al mare!": "e-2d0a5eabe9.mp3", "Se il Sole brilla di più, c’è più luce e più calore.": "e-5cd1216dcc.mp3", "La sua luce viaggia circa 8 minuti per arrivare fino a noi.": "e-6fe30222a0.mp3", "Ehi, mi sento leggerissimo!": "e-96d3e3047b.mp3", "Guarda che salto!": "e-ba5d5c2600.mp3", "La gravità tira tutto verso il basso.": "e-df14f887e0.mp3", "Se è più debole, si salta altissimo.": "e-35c6b7c6a3.mp3", "Ehi, volo via!": "e-60f7e418ef.mp3", "Aiuto, voliamo!": "e-41cb550849.mp3", "La gravità ci tiene con i piedi per terra.": "e-721c31fb98.mp3", "Senza gravità, tutto galleggia.": "e-fff5adc4bb.mp3", "Ehi, l’albero non cambia più!": "e-d1886f2099.mp3", "Dov’è finito l’inverno?": "e-a55675a02c.mp3", "Le stagioni ci sono perché la Terra è inclinata.": "e-325aafab61.mp3", "Se sta dritta, spariscono.": "e-a4799b70ff.mp3", "Ehi, che stagioni pazze!": "e-afd75a2985.mp3", "Ieri al mare, oggi sotto la neve!": "e-e8f4a78654.mp3", "Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).": "e-c00257813c.mp3", "Ancora più caldo?! Basta!": "e-428c64d8f8.mp3", "Ancora più freddo?! Brrr!": "e-88b1f50cf4.mp3", "Che caldo! Si squaglia il gelato!": "e-57708ed0d0.mp3", "Brrr! Accendi il Sole!": "e-63beac4056.mp3", "Un altro compleanno?! Basta torte!": "e-86af8a7880.mp3", "Evviva, è il compleanno di Viola!": "e-4fc27e118d.mp3", "Finalmente tutto è normale! Era un brutto sogno.": "e-0fce72f397.mp3", "Tocca un tondo e cambia una legge!": "e-6dfed89c68.mp3", "Ehi, allontanaci dal Sole! Stiamo cuocendo!": "e-edbfa889bc.mp3", "Sono un pollo arrosto! Allontanaci dal Sole!": "e-bfbabe64b9.mp3", "Pietà! Allontanaci, qui si scioglie tutto!": "e-fdbf7cfd1e.mp3", "Mi fumano i capelli! Allontanaci dal Sole!": "e-b0f74f3679.mp3", "Ehi, riavvicinaci al Sole! Siamo ghiaccioli!": "e-fa8133fd77.mp3", "Mi battono i denti! Avvicinaci al Sole!": "e-2d86a69db3.mp3", "Pietà! Riaccendi il Sole, ci congeliamo!": "e-fba6cc9ed3.mp3", "Ho il naso blu! Avvicinaci al Sole!": "e-45bb6164e7.mp3", "Dov’è finita la barchetta? Qui è tutto sabbia!": "e-740cbc0ad5.mp3", "Brrr! Sotto i piedi c’è solo ghiaccio!": "e-dac532aa1a.mp3", "Bravo! Sfida completata!": "e-868289e6eb.mp3", "Gravità del Sole": "e-40e8e236cb.mp3", "Distanza dal Sole": "e-7c895060a7.mp3", "Rotazione della Terra": "e-ad503a02c4.mp3", "Grandezza del Sole": "e-149529ea5c.mp3", "Potenza del Sole": "e-01025d966a.mp3", "Gravità della Terra": "e-9fcfa17a77.mp3", "Inclinazione della Terra": "e-2ab9c3c347.mp3", "Prima sfida: spegni la Gravità della Terra, così i terrestri volano!": "e-ada09df8d3.mp3", "Seconda sfida: spegni la Gravità del Sole, così la Terra scappa e arriva il gelo!": "e-aacea1ab5d.mp3", "Terza sfida: avvicina la Terra al Sole, così il gelato si scioglie!": "e-f71061a7b7.mp3", "Quarta sfida: avvicina la Terra al Sole e aspetta tre compleanni di fila!": "e-633615ba43.mp3", "Quinta sfida: allontana la Terra dal Sole, così il compleanno non arriva mai!": "e-7efe0da559.mp3", "Sesta sfida: scegli la Rotazione più veloce, così la Terra gira come una trottola!": "e-d65184ea2c.mp3", "Settima sfida: aspetta che sia notte, poi ferma la Rotazione: i terrestri restano al buio!": "e-8386e72db7.mp3", "Ottava sfida: raddrizza la Terra con l’Inclinazione, così spariscono le stagioni!": "e-e11f2a9d67.mp3", "Nona sfida: scegli un Sole debole e avvicina la Terra, finché il termometro diventa verde!": "e-1c167f97ad.mp3", "Ultima sfida: cambia una legge, poi premi il pulsante rosso Rimetti tutto a posto!": "e-57860fadf8.mp3", "Bravo! Rimetto tutto a posto.": "e-6ff1c61dfb.mp3", "Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!": "e-0a890caac1.mp3"};
+const VOCI={"Ehi, chi ha spento il Sole?!": "e-0dc56e571c.mp3", "Siamo al Polo Nord! Brrr!": "e-6d9bfc9152.mp3", "Un filo invisibile tiene la Terra vicina al Sole.": "e-16cfcd5228.mp3", "Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!": "e-09b2efa58d.mp3", "Ehi, ci avviciniamo al Sole!": "e-0f91834070.mp3", "Che caldo! Il gelato si scioglie!": "e-f5bb4ad914.mp3", "Il filo tira più forte: la Terra si avvicina al Sole e fa più caldo.": "e-0654db6022.mp3", "Il giro è più veloce, e il compleanno arriva prima!": "e-111f427835.mp3", "Ehi, il Sole si è fermato!": "e-e5a31c44f8.mp3", "Il Sole è incollato al cielo!": "e-07668ae9d2.mp3", "La Terra gira come una trottola: un giro è un giorno.": "e-01cb248c0d.mp3", "Se si ferma, da un lato è sempre di giorno.": "e-f362b17298.mp3", "Ehi, non arriva la mattina?": "e-736240618a.mp3", "Qui è notte da una settimana!": "e-331e5477c7.mp3", "Se si ferma, da un lato è sempre buio.": "e-78e6b12510.mp3", "Wooo, che giravolta!": "e-e4a22225d0.mp3", "Buongiorno! Buonanotte! Basta giostra!": "e-f4401bbf6c.mp3", "Se la Terra gira più in fretta, i giorni sono cortissimi.": "e-3cfef5b2da.mp3", "Ehi, dov’è il Sole grande?": "e-7d4f7f97ed.mp3", "Il Sole è una pallina!": "e-d4e9284051.mp3", "Un Sole più piccolo dà meno luce e meno calore.": "e-fd11dd6dbc.mp3", "Quello vero è enorme!": "e-f46bd41d05.mp3", "Ehi, il Sole si gonfia!": "e-20f20c0096.mp3", "Il Sole è mezzo cielo! Tutti al mare!": "e-170fa29d4e.mp3", "Un Sole più grande dà più luce e più calore.": "e-ff7326942c.mp3", "Ehi, la luce è più debole!": "e-60a87052b5.mp3", "Sembra sempre ora di cena!": "e-79e68abb97.mp3", "Il Sole è una stella.": "e-bec1d2918b.mp3", "Se brilla meno, c’è meno luce e meno calore.": "e-7a9e77b6f3.mp3", "Ehi, che luce fortissima!": "e-1df6cb678e.mp3", "Occhiali da sole! Tutti al mare!": "e-2d0a5eabe9.mp3", "Se il Sole brilla di più, c’è più luce e più calore.": "e-5cd1216dcc.mp3", "La sua luce viaggia circa 8 minuti per arrivare fino a noi.": "e-6fe30222a0.mp3", "Ehi, mi sento leggerissimo!": "e-96d3e3047b.mp3", "Guarda che salto!": "e-ba5d5c2600.mp3", "La gravità tira tutto verso il basso.": "e-df14f887e0.mp3", "Se è più debole, si salta altissimo.": "e-35c6b7c6a3.mp3", "Ehi, volo via!": "e-60f7e418ef.mp3", "Aiuto, voliamo!": "e-41cb550849.mp3", "La gravità ci tiene con i piedi per terra.": "e-721c31fb98.mp3", "Senza gravità, tutto galleggia.": "e-fff5adc4bb.mp3", "Ehi, l’albero non cambia più!": "e-d1886f2099.mp3", "Dov’è finito l’inverno?": "e-a55675a02c.mp3", "Le stagioni ci sono perché la Terra è inclinata.": "e-325aafab61.mp3", "Se sta dritta, spariscono.": "e-a4799b70ff.mp3", "Ehi, che stagioni pazze!": "e-afd75a2985.mp3", "Ieri al mare, oggi sotto la neve!": "e-e8f4a78654.mp3", "Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).": "e-c00257813c.mp3", "Ancora più caldo?! Basta!": "e-428c64d8f8.mp3", "Ancora più freddo?! Brrr!": "e-88b1f50cf4.mp3", "Che caldo! Si squaglia il gelato!": "e-57708ed0d0.mp3", "Brrr! Accendi il Sole!": "e-63beac4056.mp3", "Un altro compleanno?! Basta torte!": "e-86af8a7880.mp3", "Evviva, è il compleanno di Viola!": "e-4fc27e118d.mp3", "Finalmente tutto è normale! Era un brutto sogno.": "e-0fce72f397.mp3", "Tocca un tondo e cambia una legge!": "e-6dfed89c68.mp3", "Ehi, allontanaci dal Sole! Stiamo cuocendo!": "e-edbfa889bc.mp3", "Sono un pollo arrosto! Allontanaci dal Sole!": "e-bfbabe64b9.mp3", "Pietà! Allontanaci, qui si scioglie tutto!": "e-fdbf7cfd1e.mp3", "Mi fumano i capelli! Allontanaci dal Sole!": "e-b0f74f3679.mp3", "Ehi, riavvicinaci al Sole! Siamo ghiaccioli!": "e-fa8133fd77.mp3", "Mi battono i denti! Avvicinaci al Sole!": "e-2d86a69db3.mp3", "Pietà! Riaccendi il Sole, ci congeliamo!": "e-fba6cc9ed3.mp3", "Ho il naso blu! Avvicinaci al Sole!": "e-45bb6164e7.mp3", "Dov’è finita la barchetta? Qui è tutto sabbia!": "e-740cbc0ad5.mp3", "Brrr! Sotto i piedi c’è solo ghiaccio!": "e-dac532aa1a.mp3", "Gravità del Sole": "e-40e8e236cb.mp3", "Distanza dal Sole": "e-7c895060a7.mp3", "Rotazione della Terra": "e-ad503a02c4.mp3", "Grandezza del Sole": "e-149529ea5c.mp3", "Potenza del Sole": "e-01025d966a.mp3", "Gravità della Terra": "e-9fcfa17a77.mp3", "Inclinazione della Terra": "e-2ab9c3c347.mp3", "Spegni la Gravità della Terra: voliamo!": "e-22b1dff49b.mp3", "Spegni la Gravità del Sole: arriva il gelo!": "e-58bc7e9512.mp3", "Gravità e Potenza del Sole al massimo!": "e-319c8d0d2f.mp3", "Terra vicina al Sole: tre compleanni di fila!": "e-6b336a4cad.mp3", "Spegni la Gravità: il compleanno non arriva!": "e-74e201bccc.mp3", "Scegli la Rotazione più veloce: trottola!": "e-7c5a7497f5.mp3", "Aspetta la notte, poi ferma la Rotazione!": "e-de73e0097d.mp3", "Raddrizza la Terra: spariscono le stagioni!": "e-14caf7db56.mp3", "Sole debole, Gravità forte: termometro verde!": "e-591aa9121b.mp3", "Cambia una legge, poi premi Rimetti a posto!": "e-588681a33d.mp3", "Adesso rimettiamo tutto a posto.": "e-f6b041fc3a.mp3", "Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!": "e-0a890caac1.mp3"};
 let _au=null,_coda=[];
 let _mus=null;
 function musica(){ try{ if(!_mus){_mus=new Audio('suoni/musica-spazio.mp3');_mus.loop=true;_mus.volume=0.14;} if(S.voce){const p=_mus.play(); if(p&&p.catch)p.catch(()=>{});} else _mus.pause(); }catch(e){} }
@@ -387,7 +383,7 @@ function chiaveFrase(idLegge){
   if(idLegge==='rotazione'&&pos.chiave==='ferma'){return 'rotazione.ferma.'+(S.luz>0.5?'giorno':'notte');}
   return idLegge+'.'+pos.chiave;
 }
-const termica=id=>id==='gravitaSole'||id==='distanza'||id==='grandezzaSole'||id==='potenzaSole';
+const termica=id=>id==='gravitaSole'||id==='grandezzaSole'||id==='potenzaSole';
 function ordinePriorita(ids){
   const rank=id=>{const k=IMP.ordineLamentela.indexOf(id); return k<0?99:k;};
   return [...ids].sort((a,b)=>rank(a)-rank(b));
@@ -477,7 +473,7 @@ function step(dt){
     S.D=d; S.theta=Math.atan2(S.p.y,S.p.x);
   }else{
     if(S.libero){S.libero=false;S.rientro=true;S.D=Math.hypot(S.p.x,S.p.y);S.theta=Math.atan2(S.p.y,S.p.x);}
-    const Dt=Math.max(T.minD,L.distanza/Math.sqrt(gS));
+    const Dt=Math.max(T.minD,1/Math.sqrt(gS));
     S.D+=(Dt-S.D)*aiTau(S.rientro?T.tauRientro:T.tauD);
     if(S.rientro&&Math.abs(S.D-Dt)<0.04)S.rientro=false;
     S.anno=T.annoBase*Math.pow(S.D,T.esponenteAnno);
@@ -512,11 +508,11 @@ function step(dt){
   S.festa+=((S.mese===IMP.meseCompleanno?1:0)-S.festa)*aiTau(0.25);
   S.g+=(L.gravitaTerra-S.g)*aiTau(0.35);
   fisicaTerrestri(dt);
-  const inv=(L.inclinazione>5&&nomeStagione()==='inverno')?0.9:0;
+  const inv=(L.inclinazione>5&&nomeStagione()==='inverno'&&S.temp<9)?0.9:0;
   const nTarget=Math.max(S.zona==='gelo'?1:S.zona==='freddo'?0.35:0,inv);
   S.neve+=(nTarget-S.neve)*aiTau(1.5);
   if(!(S.zona==='caldo'||S.zona==='caldissimo'))S.revCaldo=0;
-  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); S.deserto+=(cl((T0-28)/18)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((2-T0)/22)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); }
+  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); S.deserto+=(cl((T0-25)/11)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((2-T0)/22)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); }
   if(S.ghiaccio>0.55&&!S.glMsg){S.glMsg=1;accoda({testo:TS.comuni.ghiaccioNasce,chi:2,tipo:'lamentela',modo:'fumetto'},true);}
   if(S.ghiaccio<0.1)S.glMsg=0;
   if(S.deserto>0.55&&!S.deMsg){S.deMsg=1;accoda({testo:TS.comuni.desertoNasce,chi:1,tipo:'lamentela',modo:'fumetto'},true);}
@@ -600,7 +596,6 @@ function fisicaTerrestri(dt){
 function vinci(i){
   if(S.stelle[i])return;
   S.stelle[i]=true; guidaVinta(i,false); salvaStelle(); aggiornaStelle(); lanciaConfetti();
-  if(S.stelle.filter(Boolean).length===1)accoda({testo:TS.comuni.sfida,chi:3,tipo:'sfida',modo:'banner'},true);
 }
 function controllaSfide(){
   const L=S.leggi, c=(i,cond)=>{if(!cond)return; if(!S.stelle[i])vinci(i); else guidaVinta(i,true);};
@@ -616,12 +611,12 @@ function controllaSfide(){
 }
 
 // ---------- DOM: carte ----------
-const ICONE=['icona-1-gravita-sole','icona-2-distanza','icona-3-rotazione','icona-4-grandezza-sole','icona-5-potenza-sole','icona-6-gravita-terra','icona-7-inclinazione'];
+const ICONE=['icona-1-gravita-sole','icona-3-rotazione','icona-4-grandezza-sole','icona-5-potenza-sole','icona-6-gravita-terra','icona-7-inclinazione'];
 const SIMBOLO_POS=(i,k)=>{const n=['meno','normale','piu'][i===5?[0,0,1][k]:k];return 'simbolo-'+(i+1)+'-'+n;};
 function barre(n){return `<svg class="barre" viewBox="0 0 40 28" aria-hidden="true">${[0,1,2].map(i=>{const h=8+i*8;return `<rect class="${i<n?'v':'u'}" x="${1+i*13}" y="${27-h}" width="12" height="${h}" rx="2.5"/>`;}).join('')}</svg>`;}
 const REALE='<svg class="reale" viewBox="0 0 28 28" role="img" aria-label="Come nella realtà"><circle cx="14" cy="14" r="12.5" fill="#1f8a7d" stroke="#fff" stroke-width="2.5"/><path d="M14 6l2.3 5 5.4.6-4 3.7 1.1 5.3-4.8-2.7-4.8 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>';
 S.sel='gravitaSole';
-const GRUPPI=[['Sole',['gravitaSole','distanza','grandezzaSole','potenzaSole']],['Terra',['rotazione','gravitaTerra','inclinazione']]];
+const GRUPPI=[['Sole',['gravitaSole','grandezzaSole','potenzaSole']],['Terra',['rotazione','gravitaTerra','inclinazione']]];
 function costruisciCarte(){
   const dock=document.getElementById('dock'), box=document.getElementById('carte');
   const idx=id=>LEGGI.findIndex(l=>l.id===id);
@@ -680,21 +675,21 @@ function premioFinale(){ try{localStorage.setItem('capo-finita','1');}catch(e){}
 function salvaG(){try{localStorage.setItem('capoDelleLeggi.guida',JSON.stringify(S.G));}catch(e){}}
 function guidaVinta(i,festa){
   if(S.G[i])return; S.G[i]=true; salvaG();
-  if(festa){ lanciaConfetti(); accoda({testo:TS.comuni.sfida,chi:3,tipo:'sfida',modo:'banner'},true); }
+  if(festa){ lanciaConfetti(); }
 }
 const GUIDA=[
- ['Prima sfida: spegni la Gravità della Terra, così i terrestri volano!',['gravitaTerra']],
- ['Seconda sfida: spegni la Gravità del Sole, così la Terra scappa e arriva il gelo!',['gravitaSole']],
- ['Terza sfida: avvicina la Terra al Sole, così il gelato si scioglie!',['distanza']],
- ['Quarta sfida: avvicina la Terra al Sole e aspetta tre compleanni di fila!',['distanza']],
- ['Quinta sfida: allontana la Terra dal Sole, così il compleanno non arriva mai!',['distanza']],
- ['Sesta sfida: scegli la Rotazione più veloce, così la Terra gira come una trottola!',['rotazione']],
- ['Settima sfida: aspetta che sia notte, poi ferma la Rotazione: i terrestri restano al buio!',['rotazione']],
- ['Ottava sfida: raddrizza la Terra con l’Inclinazione, così spariscono le stagioni!',['inclinazione']],
- ['Nona sfida: scegli un Sole debole e avvicina la Terra, finché il termometro diventa verde!',['potenzaSole','distanza']],
- ['Ultima sfida: cambia una legge, poi premi il pulsante rosso Rimetti tutto a posto!',[]]
+ ['Spegni la Gravità della Terra: voliamo!',['gravitaTerra']],
+ ['Spegni la Gravità del Sole: arriva il gelo!',['gravitaSole']],
+ ['Gravità e Potenza del Sole al massimo!',['gravitaSole','potenzaSole']],
+ ['Terra vicina al Sole: tre compleanni di fila!',['gravitaSole']],
+ ['Spegni la Gravità: il compleanno non arriva!',['gravitaSole']],
+ ['Scegli la Rotazione più veloce: trottola!',['rotazione']],
+ ['Aspetta la notte, poi ferma la Rotazione!',['rotazione']],
+ ['Raddrizza la Terra: spariscono le stagioni!',['inclinazione']],
+ ['Sole debole, Gravità forte: termometro verde!',['potenzaSole','gravitaSole']],
+ ['Cambia una legge, poi premi Rimetti a posto!',[]]
 ];
-const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_RESET='Bravo! Rimetto tutto a posto.';
+const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_RESET='Adesso rimettiamo tutto a posto.';
 (function(){
   const st=document.createElement('style');
   st.textContent='#guida{position:absolute;left:10px;right:10px;top:40px;z-index:6;display:flex;align-items:center;gap:12px;background:#fff3c4;border:3px solid #8a5a2b;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(60,40,10,.35);font:800 clamp(15px,1.7vw,22px) "Trebuchet MS",sans-serif;color:#3b2a14}'
