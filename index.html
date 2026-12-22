@@ -537,7 +537,10 @@ function step(dt){
   S.rotEff+=(L.rotazione-S.rotEff)*aiTau(L.rotazione===0?T.tauRotFerma:T.tauRot);
   S.rel+=(2*Math.PI/T.giornoBase)*S.rotEff*dt;
   if(L.rotazione===0&&S.lato!=null)S.rel+=Math.atan2(Math.sin(S.lato-S.rel),Math.cos(S.lato-S.rel))*aiTau(0.6);
-  S.luz=luceDa(S.rel);
+  // Terra ferma: non gira su se stessa ma gira ancora intorno al Sole, quindi mezzo anno di giorno e mezzo di notte
+  const dth=S.thetaPrima==null?0:Math.atan2(Math.sin(S.theta-S.thetaPrima),Math.cos(S.theta-S.thetaPrima)); S.thetaPrima=S.theta;
+  if(L.rotazione===0){ if(S.rotEff<0.2)S.giro=(S.giro||0)+dth; } else if(S.giro){ S.rel-=S.giro; S.giro=0; }
+  S.luz=luceDa(S.rel-(S.giro||0));
   S.luzVis+=(S.luz*(S.D>1.6?clamp(1.6/S.D-0.25,0,1):1)-S.luzVis)*aiTau(T.tauLuceVista);
   S.H=calcolaH(S.D);
   S.tempObiettivo=tempObiettivo();
@@ -948,7 +951,7 @@ function disegnaSpazio(){
   const ex=solx+p.x*u, ey=soly-p.y*u;
   const er=clamp(0.11*u,14,30);
   const sunDir=Math.atan2(-p.y,-p.x);
-  const cas=sunDir+S.rel;
+  const cas=sunDir+S.rel-(S.giro||0);
   const ez=er*2/0.7/400;
   { const G=S.leggi.gravitaSole; g.save(); g.lineCap='round';
     if(G===0){ g.setLineDash([4,26]); g.strokeStyle='rgba(180,190,220,.45)'; g.lineWidth=3; }
@@ -1173,7 +1176,7 @@ function disegnaPP(){
   if(noch>0.01)STELLE.forEach(s=>{g.globalAlpha=noch*(0.5+0.5*Math.sin(S.tAnim*0.8+s.f));g.fillStyle='#fff8dc';g.beginPath();g.arc(s.x*W,s.y*H*0.5,s.r,0,7);g.fill();});
   g.globalAlpha=1;
   // sole
-  const rel=S.rel, vis=Math.cos(rel);
+  const rel=S.rel-(S.giro||0), vis=Math.cos(rel);
   const lontano=clamp((3.2-S.D)/1.8,0,1);
   if(vis>-0.15&&lontano>0.02){
     g.save(); g.globalAlpha=lontano;
