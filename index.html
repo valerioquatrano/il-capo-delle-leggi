@@ -194,7 +194,7 @@ header{padding:6px 8px}
 <!-- ===================== FILE DELLE IMPOSTAZIONI (un solo posto per cambiare i numeri) ===================== -->
 <script id="file-impostazioni">
 const IMPOSTAZIONI = {
-  tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:4.5, tauRientro:5, tauTemp:6, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:40, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
+  tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:4.5, tauRientro:5, tauTemp:6, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:1000000, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
   termometro:{tolleranza:1.5, tMin:-25, tMax:55,
     zone:[{id:'gelo',max:-5,nome:'Gelo'},{id:'freddo',max:8,nome:'Freddo'},{id:'giusto',max:28,nome:'Giusto'},{id:'caldo',max:38,nome:'Caldo'},{id:'caldissimo',max:Infinity,nome:'Caldissimo'}]},
   fumetti:{durataMinima:3, secondiPerCarattere:0.075, attesaEinstein:2, attesaLamentelaMax:4, attesaLamentelaNonTermica:1.5},
@@ -319,9 +319,9 @@ function luceDa(rel){return smooth((Math.cos(rel)+0.12)/0.4);}
 function stagioneCos(fase){return -Math.cos(2*Math.PI*frac(fase));}
 function tempObiettivo(){
   const H=calcolaH(S.D);
-  const amp=3+9*(1-clamp(S.rotEff,0,1));
+  const amp=3+9*(1-clamp(S.rotEff,0,1))+48*clamp(1-S.rotEff*2,0,1);
   const dn=(S.luz-0.5)*2*amp;
-  const st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*stagioneCos(S.fase);
+  const st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*(S.leggi.inclinazione>30?2.5:1)*stagioneCos(S.fase);
   return clamp(20+(S.D>1.6?48:24)*Math.log2(Math.max(H,1e-6))*(S.D>1.6?1-0.5*Math.min(1,1.6/S.D):1)+dn+st,-270,IMP.termometro.tMax);
 }
 function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'primavera':m>=5&&m<=7?'estate':m>=8&&m<=10?'autunno':'inverno';}
@@ -512,7 +512,7 @@ function step(dt){
   const nTarget=Math.max(S.zona==='gelo'?1:S.zona==='freddo'?0.35:0,inv);
   S.neve+=(nTarget-S.neve)*aiTau(1.5);
   if(!(S.zona==='caldo'||S.zona==='caldissimo'))S.revCaldo=0;
-  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(cl((T0-25)/11)*cl(S.espC/3)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((2-T0)/22)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
+  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(cl((T0-25)/11)*cl(S.espC/3)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
   if(S.ghiaccio>0.55&&!S.glMsg){S.glMsg=1;accoda({testo:TS.comuni.ghiaccioNasce,chi:2,tipo:'lamentela',modo:'fumetto'},true);}
   if(S.ghiaccio<0.1)S.glMsg=0;
   if(S.deserto>0.55&&!S.deMsg){S.deMsg=1;accoda({testo:TS.comuni.desertoNasce,chi:1,tipo:'lamentela',modo:'fumetto'},true);}
@@ -567,7 +567,7 @@ function fisicaTerrestri(dt){
     c.botto=Math.max(0,(c.botto||0)-dt*4);
     const prevX=c.x; c.x+=(xs[i]-c.x)*(1-Math.exp(-dt/1.2)); c.cam=Math.abs(c.x-prevX)/Math.max(dt,1e-6)>0.012?1:0;
     if(g<0.03){
-      const ty=0.30+0.04*Math.sin(S.tAnim*0.9+i*2);
+      const ty=0.17+0.04*Math.sin(S.tAnim*0.9+i*2);
       c.vy+=((ty-c.y)*4-c.vy*1.6)*dt; c.y+=c.vy*dt;
     }else{
       c.vy-=a*dt; c.y+=c.vy*dt;
@@ -1058,11 +1058,29 @@ function disegnaPP(){
   if((S.buioD||0)>0.02){const bd=S.buioD; g.fillStyle=`rgba(4,8,36,${bd*0.62})`;g.fillRect(0,0,W,H); g.fillStyle=`rgba(255,255,255,${Math.min(1,bd*1.3)*0.9})`; for(let k=0;k<46;k++){const sx=((k*97.13)%1)*W, sy=((k*53.71)%1)*H*0.5, sr=0.8+((k*31.7)%1)*1.6; g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();}}
   if(S.H<0.85){g.fillStyle=`rgba(240,120,50,${clamp((0.85-S.H)*0.35,0,0.22)*S.luzVis})`;g.fillRect(0,0,W,H);}
   const glare=clamp((B-1.25)*0.45,0,0.5); if(glare>0.01){g.fillStyle=`rgba(255,250,205,${glare})`;g.fillRect(0,0,W,H);}
-  if(S.zona==='gelo'||S.zona==='freddo'){
+  if(S.temp<=-120)S.fiocchi.length=0;
+  if((S.zona==='gelo'||S.zona==='freddo')&&S.temp>-120){
     if(S.fiocchi.length<(S.zona==='gelo'?50:20))S.fiocchi.push({x:Math.random()*W,y:-5,v:20+Math.random()*30,r:1.5+Math.random()*2.2});
   }
   g.fillStyle='rgba(255,255,255,.9)'; S.fiocchi.forEach(f=>{g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});
   S.confetti.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-4,-2,8,4);g.restore();});
+  // senza gravità l'aria se ne va e il cielo diventa nero; con poca gravità si scurisce un po'
+  S.aria=S.aria===undefined?1:S.aria; S.tVisto=S.tVisto||S.t; const passo=Math.max(0,Math.min(1,S.t-S.tVisto)); S.tVisto=S.t;
+  S.aria+=((S.g<0.03?0:S.g<0.6?0.7:1)-S.aria)*Math.min(1,passo/6);
+  const vuoto=1-S.aria;
+  if(vuoto>0.02){ const gr=g.createLinearGradient(0,0,0,H*0.62); gr.addColorStop(0,`rgba(3,4,18,${vuoto*0.96})`); gr.addColorStop(1,'rgba(3,4,18,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.62);
+    g.fillStyle=`rgba(255,255,255,${vuoto*0.9})`; for(let k=0;k<34;k++){g.beginPath();g.arc(((k*91.7)%101)/101*W,((k*43.3)%97)/97*H*0.34,(0.8+k%3*0.5)*Sc*1.6,0,7);g.fill();} }
+  // gran caldo: il mare evapora (vapore che sale); Terra velocissima: il mare si alza
+  const vap=clamp((S.temp-33)/15,0,1);
+  if(vap>0.02&&!RID){ for(let k=0;k<14;k++){ const q=(S.tAnim*0.22+k*0.137)%1; g.fillStyle=`rgba(255,255,255,${vap*(1-q)*0.6})`; g.beginPath(); g.arc(W*(0.03+((k*17)%29)/100),H*0.62-q*H*0.34,(6+q*16)*Sc*1.4,0,7); g.fill(); } }
+  S.marea=(S.marea||0)+((S.rotEff>3?1:0)-(S.marea||0))*Math.min(1,passo/5);
+  if(S.marea>0.02){ const yy=H-S.marea*H*0.16; g.fillStyle='rgba(60,140,200,.6)'; g.beginPath(); g.moveTo(0,H); g.lineTo(0,yy); for(let xx=0;xx<=W+1;xx+=W/40)g.lineTo(xx,yy+Math.sin(xx*0.03+S.tAnim*4)*6*Sc); g.lineTo(W,H); g.closePath(); g.fill(); }
+  // conseguenze estreme: tutto si copre di brina; senza gravità volano anche sassi e gocce; girando fortissimo tira il vento
+  const brina=clamp((-35-S.temp)/120,0,1);
+  if(brina>0.01){ g.fillStyle=`rgba(190,225,255,${brina*0.34})`; g.fillRect(0,0,W,H); g.strokeStyle=`rgba(235,248,255,${brina*0.85})`; g.lineWidth=Math.max(1,1.6*Sc);
+    for(let k=0;k<70;k++){ const bx=((k*61.8)%101)/101*W, by=H*0.55+((k*37.7)%97)/97*H*0.45, r=(5+(k%5)*2)*Sc*brina*1.6; g.beginPath(); for(let q=0;q<3;q++){const an=q*Math.PI/3; g.moveTo(bx-Math.cos(an)*r,by-Math.sin(an)*r); g.lineTo(bx+Math.cos(an)*r,by+Math.sin(an)*r);} g.stroke(); } }
+  if(S.g<0.03){ for(let k=0;k<26;k++){ const bx=((k*47.3)%89)/89*W+Math.sin(S.tAnim*0.7+k)*8*Sc, by=H-((S.tAnim*(9+k%7*4)+k*53)%H), r=(2+k%4)*1.6*Sc; g.fillStyle=k%3?'rgba(150,120,85,.85)':'rgba(120,190,235,.85)'; g.beginPath(); g.arc(bx,by,r,0,7); g.fill(); } }
+  if(S.rotEff>3&&!RID){ g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=Math.max(1,2*Sc); for(let k=0;k<22;k++){ const bx=((S.tAnim*(420+k%5*60)*Sc+k*173)%(W*1.4))-W*0.2, by=H*(0.15+((k*29)%83)/100); g.beginPath(); g.moveTo(bx,by); g.lineTo(bx+(30+k%4*16)*Sc,by); g.stroke(); } }
   disegnaCalendario(g,W,H);
   disegnaTermometro(g,W,H);
   disegnaFumettoDom(W);
@@ -1074,7 +1092,8 @@ function put2(x,k,px,py,sc,ax,ay){
   const w=n[0]*sc, c=ras(k,w); if(!c)return; x.drawImage(c,px-(ax||0)*sc,py-(ay||0)*sc,w,n[1]*sc);
 }
 function disegnaAlbero(g,W,H,M){
-  const st=nomeStagione(), dritta=S.leggi.inclinazione<5, tipo=dritta?'estate':st;
+  const st=nomeStagione(), dritta=S.leggi.inclinazione<5; let tipo=dritta?'estate':st;
+  if(S.temp<-15)tipo='inverno'; else if(S.temp>33)tipo='autunno'; else if(tipo==='inverno'&&S.temp>14)tipo='autunno';   // con il caldo l'albero non può essere innevato   // gelato o bruciato: l'albero resta spoglio
   if(S.albTipo!==tipo){
     if(S.albTipo&&S.t-S.albUltimo<0.5){S.albPrima=S.albTipo;S.albT0=S.t;}else{S.albPrima=null;}
     S.albTipo=tipo;
