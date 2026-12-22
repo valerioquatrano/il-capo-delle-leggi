@@ -555,7 +555,7 @@ function normalita(){
   chiudiFumettoCorto();
   accoda({testo:TS.comuni.normalita,chi:0,tipo:'normalita',modo:'fumetto'},true);
   S.occhi=2.5; S.idle=0;
-  if(!S.G[9]&&S.G.slice(0,9).every(Boolean)){ if(!S.stelle[9])vinci(9); else guidaVinta(9,true); }
+  if(S.guidaN===9&&!S.G[9]&&S.G.slice(0,9).every(Boolean)){ if(!S.stelle[9])vinci(9); else guidaVinta(9,true); }
 }
 
 // ---------- terrestri ----------
@@ -605,11 +605,13 @@ function controllaSfide(){
   c(1,S.zona==='gelo');
   c(2,S.zona==='caldissimo');
   const tc=S.tempiCompleanni; c(3,tc.length>=3&&tc[tc.length-1]-tc[tc.length-3]<40);
-  c(4,S.anno>=60);
+  c(4,S.anno>=60&&S.guidaN===4);   // la sfida 5 si vince quando la guida la chiede, non insieme alla 2
   c(5,L.rotazione===6);
   c(6,L.rotazione===0&&S.luzVis<0.1&&S.rotEff<0.2);
   c(7,L.inclinazione===0);
-  c(8,L.potenzaSole<1&&S.zona==='giusto');
+  c(8,L.potenzaSole<1&&L.gravitaSole>1&&S.zona==='giusto');   // servono tutte e due le leggi
+  // sfida 7: Terra fermata di giorno, il Sole non tramonta più: lo diciamo, la legge la rimette il bambino
+  if(S.guidaN===6&&!S.stelle[6]&&L.rotazione===0&&S.rotEff<0.2&&S.luzVis>0.5){ if(!S.detto7){ S.detto7=true; const d=document.getElementById('guida'); if(d)d.querySelector('.gt').textContent=GUIDA_GIORNO; parla(GUIDA_GIORNO,3); } } else if(L.rotazione!==0)S.detto7=false;
 }
 
 // ---------- DOM: carte ----------
@@ -691,7 +693,7 @@ const GUIDA=[
  ['Sole debole, Gravità forte: termometro verde!',['potenzaSole','gravitaSole']],
  ['Cambia una legge, poi premi Rimetti a posto!',[]]
 ];
-const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_RESET='Ora rimetti a posto tu: tocca il bottone rosso.';
+const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_GIORNO='È ancora giorno: rimetti Normale e aspetta la notte.', GUIDA_RESET='Ora rimetti a posto tu: tocca il bottone rosso.';
 (function(){
   const st=document.createElement('style');
   st.textContent='#guida{position:absolute;left:10px;right:10px;top:40px;z-index:6;display:flex;align-items:center;gap:12px;background:#dbe9f5;border:3px solid #1c6dae;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(11,42,67,.35);font:800 clamp(15px,1.7vw,22px) "Trebuchet MS",sans-serif;color:#0c2f4c}'
