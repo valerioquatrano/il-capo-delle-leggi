@@ -194,7 +194,7 @@ header{padding:6px 8px}
 <!-- ===================== FILE DELLE IMPOSTAZIONI (un solo posto per cambiare i numeri) ===================== -->
 <script id="file-impostazioni">
 const IMPOSTAZIONI = {
-  tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:4.5, tauRientro:5, tauTemp:6, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:3, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
+  tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:4.5, tauRientro:5, tauTemp:6, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:40, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
   termometro:{tolleranza:1.5, tMin:-25, tMax:55,
     zone:[{id:'gelo',max:-5,nome:'Gelo'},{id:'freddo',max:8,nome:'Freddo'},{id:'giusto',max:28,nome:'Giusto'},{id:'caldo',max:38,nome:'Caldo'},{id:'caldissimo',max:Infinity,nome:'Caldissimo'}]},
   fumetti:{durataMinima:3, secondiPerCarattere:0.075, attesaEinstein:2, attesaLamentelaMax:4, attesaLamentelaNonTermica:1.5},
@@ -322,7 +322,7 @@ function tempObiettivo(){
   const amp=3+9*(1-clamp(S.rotEff,0,1));
   const dn=(S.luz-0.5)*2*amp;
   const st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*stagioneCos(S.fase);
-  return clamp(20+24*Math.log2(Math.max(H,1e-6))+dn+st,IMP.termometro.tMin,IMP.termometro.tMax);
+  return clamp(20+(S.D>1.6?48:24)*Math.log2(Math.max(H,1e-6))*(S.D>1.6?1-0.5*Math.min(1,1.6/S.D):1)+dn+st,-270,IMP.termometro.tMax);
 }
 function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'primavera':m>=5&&m<=7?'estate':m>=8&&m<=10?'autunno':'inverno';}
 
@@ -466,7 +466,7 @@ function step(dt){
       S.p={x:S.D*Math.cos(a),y:S.D*Math.sin(a)}; S.v={x:-Math.sin(a)*v,y:Math.cos(a)*v};
     }
     let d=Math.hypot(S.p.x,S.p.y);
-    const k=clamp((T.fineCorsaD-d)/0.5,0.12,1);
+    const k=clamp((T.fineCorsaD-d)/0.5,0,1)*0.6;
     S.p.x+=S.v.x*k*dt; S.p.y+=S.v.y*k*dt;
     d=Math.hypot(S.p.x,S.p.y);
     if(d>=T.fineCorsaD-0.01){const s=T.fineCorsaD/d;S.p.x*=s;S.p.y*=s;d=T.fineCorsaD;S.v.x=S.v.y=0;}
@@ -483,11 +483,11 @@ function step(dt){
   S.fase+=dt/S.anno;
   const px=S.libero?S.p.x:S.D*Math.cos(S.theta), py=S.libero?S.p.y:S.D*Math.sin(S.theta);
   S.pos2={x:px,y:py};
-  const tr=S.traccia; if(!tr.length||Math.hypot(tr[tr.length-1].x-px,tr[tr.length-1].y-py)>0.03){tr.push({x:px,y:py});if(tr.length>60)tr.shift();}
+  const tr=S.traccia; if(!tr.length||Math.hypot(tr[tr.length-1].x-px,tr[tr.length-1].y-py)>0.03*Math.max(1,S.D/2)){tr.push({x:px,y:py});if(tr.length>60)tr.shift();}
   S.rotEff+=(L.rotazione-S.rotEff)*aiTau(L.rotazione===0?T.tauRotFerma:T.tauRot);
   S.rel+=(2*Math.PI/T.giornoBase)*S.rotEff*dt;
   S.luz=luceDa(S.rel);
-  S.luzVis+=(S.luz-S.luzVis)*aiTau(T.tauLuceVista);
+  S.luzVis+=(S.luz*(S.D>1.6?clamp(1.6/S.D-0.25,0,1):1)-S.luzVis)*aiTau(T.tauLuceVista);
   S.H=calcolaH(S.D);
   S.tempObiettivo=tempObiettivo();
   S.temp+=(S.tempObiettivo-S.temp)*aiTau(T.tauTemp);
@@ -564,6 +564,7 @@ function fisicaTerrestri(dt){
   const caldo=sz==='caldo'||sz==='caldissimo', gelo=sz==='gelo'||sz==='freddo';
   const xs=caldo?[0.27,0.40,0.53]:gelo?[0.42,0.56,0.70]:[0.30,0.44,0.58];
   S.terr.forEach((c,i)=>{
+    c.botto=Math.max(0,(c.botto||0)-dt*4);
     const prevX=c.x; c.x+=(xs[i]-c.x)*(1-Math.exp(-dt/1.2)); c.cam=Math.abs(c.x-prevX)/Math.max(dt,1e-6)>0.012?1:0;
     if(g<0.03){
       const ty=0.30+0.04*Math.sin(S.tAnim*0.9+i*2);
@@ -571,6 +572,7 @@ function fisicaTerrestri(dt){
     }else{
       c.vy-=a*dt; c.y+=c.vy*dt;
       if(c.y<=0){
+        if(c.vy<-0.25)c.botto=Math.min(1,-c.vy*1.4);
         c.y=0; c.vy=0;
         if(g<0.6&&S.t>=c.salto){c.vy=Math.sqrt(2*a*0.18);c.salto=S.t+2;}
       }
@@ -689,14 +691,14 @@ const GUIDA=[
  ['Sole debole, Gravità forte: termometro verde!',['potenzaSole','gravitaSole']],
  ['Cambia una legge, poi premi Rimetti a posto!',[]]
 ];
-const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_RESET='Adesso rimettiamo tutto a posto.';
+const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!', GUIDA_RESET='Ora rimetti a posto tu: tocca il bottone rosso.';
 (function(){
   const st=document.createElement('style');
   st.textContent='#guida{position:absolute;left:10px;right:10px;top:40px;z-index:6;display:flex;align-items:center;gap:12px;background:#dbe9f5;border:3px solid #1c6dae;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(11,42,67,.35);font:800 clamp(15px,1.7vw,22px) "Trebuchet MS",sans-serif;color:#0c2f4c}'
-   +'#guida .gn{flex:0 0 auto;min-width:54px;height:40px;border-radius:20px;background:#8a5a2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;padding:0 8px}'
-   +'#guida .gt{flex:1 1 auto;line-height:1.2}#guida button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #8a5a2b;background:#ffd23c;cursor:pointer;padding:0}'
+   +'#guida .gn{flex:0 0 auto;min-width:54px;height:40px;border-radius:20px;background:#1c6dae;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;padding:0 8px}'
+   +'#guida .gt{flex:1 1 auto;line-height:1.2}#guida button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #1c6dae;background:#ffd23c;cursor:pointer;padding:0}'
    +'#guida.libera{background:#d8f2c4}@keyframes guidaLuce{0%,100%{box-shadow:0 0 0 4px rgba(255,210,60,.55)}50%{box-shadow:0 0 0 9px rgba(255,210,60,.95)}}'
-   +'.dk.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}';
+   +'.dk.guidata,#bRimetti.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}';
   document.head.appendChild(st);
   const area=document.getElementById('cvSpazio'); const col=area&&area.parentElement&&area.parentElement.parentElement; if(!col)return;
   col.style.position=col.style.position||'relative';
@@ -715,12 +717,19 @@ function guidaMostra(n){
   if(n>=0)GUIDA[n][1].forEach(id=>document.querySelectorAll('#dock [data-sel="'+id+'"]').forEach(e=>e.classList.add('guidata')));
   parla(testo,3);
 }
+// il gioco non tocca mai le scelte del bambino: glielo dice, e la legge la rimette lui
+function chiediRimetti(){
+  const d=document.getElementById('guida'); if(d){d.querySelector('.gt').textContent=GUIDA_RESET;d.style.display='flex';}
+  document.querySelectorAll('.guidata').forEach(e=>e.classList.remove('guidata'));
+  document.getElementById('bRimetti').classList.add('guidata'); parla(GUIDA_RESET,3);
+}
 function guidaStep(){
   if(S.avanzando)return;
   const n=S.G.findIndex(x=>!x);
   if(S.guidaN===-2){ if(S.t<3||S.fumetto||S.coda.length)return; S.guidaN=n; guidaMostra(n); return; }
   if(!S.gFase){ if(n===S.guidaN)return; S.gFase=1; S.gT=S.t; return; }
-  if(S.gFase===1){ if(S.t-S.gT<5)return; if(n>=0){ rimettiAPosto(); try{parla(GUIDA_RESET,3);}catch(e){} } S.gFase=2; S.gT=S.t; return; }
+  if(S.gFase===1){ if(S.t-S.gT<5)return; if(n>=0&&!tuttoNormale()){ chiediRimetti(); S.gFase=3; S.gT=S.t; return; } S.gFase=2; S.gT=S.t; return; }
+  if(S.gFase===3){ const b=document.getElementById('bRimetti'); if(tuttoNormale()){ b.classList.remove('guidata'); S.gFase=2; S.gT=S.t; return; } if(S.t-S.gT>15&&!S.fumetto&&!S.coda.length){ chiediRimetti(); S.gT=S.t; } return; }
   if(S.gFase===2){ if(S.t-S.gT<5||S.fumetto||S.coda.length)return; S.gFase=0; S.guidaN=n; guidaMostra(n); }
 }
 
@@ -816,11 +825,14 @@ function disegnaSpazio(){
   const g=gS_, W=dims.sw, H=dims.sh;
   const bg=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.75);
   bg.addColorStop(0,'#27386f'); bg.addColorStop(1,'#0a0f2e'); g.fillStyle=bg; g.fillRect(0,0,W,H);
-  STELLE.forEach(s=>{g.globalAlpha=0.5+0.4*Math.sin(S.tAnim*0.6+s.f);g.fillStyle='#fff6d6';g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,7);g.fill();});
+  // allontanandosi le stelle scorrono all'indietro: si vede che la Terra sta viaggiando
+  if(S.libero&&!RID){const n=Math.hypot(S.v.x,S.v.y)||1;S.scorri=S.scorri||{x:0,y:0};S.scorri.x-=S.v.x/n*0.0007;S.scorri.y+=S.v.y/n*0.0007;}
+  const sc=S.scorri||{x:0,y:0};
+  STELLE.forEach(s=>{g.globalAlpha=0.5+0.4*Math.sin(S.tAnim*0.6+s.f);g.fillStyle='#fff6d6';g.beginPath();g.arc(frac(s.x+sc.x*(0.5+s.r*0.4))*W,frac(s.y+sc.y*(0.5+s.r*0.4))*H,s.r,0,7);g.fill();});
   g.globalAlpha=1;
   const cx=W/2, cy=H/2, Rpx=Math.min(W,H)/2*0.9;
-  const bersaglio=Math.max(1.4,S.D*1.22);
-  viewR+=(bersaglio-viewR)*0.03;
+  const bersaglio=Math.max(1.4,S.D*(S.libero?1.45:1.22));
+  viewR+=(bersaglio-viewR)*0.03; if(S.libero&&viewR<bersaglio*0.9)viewR=bersaglio*0.9;   // la Terra non esce mai dal riquadro
   const u=Rpx/viewR;
   g.strokeStyle='rgba(255,240,200,.45)'; g.lineWidth=2; g.setLineDash([7,7]); g.beginPath(); g.arc(cx,cy,u,0,7); g.stroke(); g.setLineDash([]);
   const tr=S.traccia;
@@ -882,10 +894,28 @@ function disegnaTerrestre(g,c,cs,fx,fy,i){
   if(spiral)m='spirale'; else if(fluttua)m='galleggia'; else if(gelo)m='gelo'; else if(sonno&&!(S.occhi>0))m='sonno';
   else if(cald2)m='caldissimo'; else if(caldo)m='caldo'; else if(freddo)m='freddo';
   const bob=c.cam&&!fluttua?Math.abs(Math.sin(t*10+i))*cs*4:0;
-  const squash=parlaOra&&!RID?1+0.025*Math.sin(t*14):1;
   const sh=1-Math.min(0.5,c.y*1.4);
   put(g,'ombra',fx,fy+2,cs*130*sh/100,50,10);
-  g.save(); g.translate(fx+tremito,fy-bob); g.scale(1,squash);
+  // il corpo si muove come un corpo vero: respira, sposta il peso, si schiaccia, barcolla, galleggia
+  let sx=1, sy=1, piega=0, dx=tremito, dy=-bob;
+  if(!RID){
+    sy+=0.022*Math.sin(t*2.2+i*1.7); piega=0.03*Math.sin(t*1.3+i*2);
+    if(parlaOra)sy+=0.025*Math.sin(t*14);
+    if(fluttua){ piega=0.38*Math.sin(t*0.7+i*2.1); dx+=Math.sin(t*0.5+i)*cs*14; }
+    else{
+      const peso=clamp((S.g-1.3)/1.2,0,1);                    // troppo pesanti: schiacciati, a fatica
+      if(peso>0){ const f=Math.sin(t*1.8+i); sy-=peso*(0.2+0.04*f); sx+=peso*(0.14+0.02*f); piega+=peso*0.07*Math.sin(t*0.9+i*2); dx+=peso*Math.sin(t*0.9+i*2)*cs*3; }
+      if(c.y>0.005){ const al=clamp(c.vy*0.3,-0.1,0.14); sy+=al; sx-=al*0.6; piega+=(i-1)*0.1*Math.min(1,c.y*5); }   // leggeri: si allungano in aria
+      sy-=c.botto*0.2; sx+=c.botto*0.14;                        // atterraggio
+      if(caldo||cald2){ sy+=0.028*Math.sin(t*7+i)-0.03; piega+=(cald2?0.12:0.06)*Math.sin(t*1.1+i*2.4); }   // affanno e gambe molli
+      if(gelo||freddo){ sy-=gelo?0.08:0.04; dx+=(1-i)*cs*(gelo?16:8); piega+=(1-i)*0.07; }   // si stringono l'uno all'altro
+      if(S.leggi.gravitaSole>1){ piega+=-0.17-0.05*Math.sin(t*9+i*1.9); dx+=Math.sin(t*13+i)*cs*2.5; }   // la Terra corre: si puntano contro lo strappo
+    }
+  }
+  const mezzo=cs*KPERS[i]*90;
+  g.save(); g.translate(fx+dx,fy+dy);
+  if(fluttua){g.translate(0,-mezzo);g.rotate(piega);g.translate(0,mezzo);} else g.rotate(piega);
+  g.scale(sx,sy);
   g.save();g.shadowColor='rgba(30,20,10,.7)';g.shadowBlur=Math.max(3,cs*5);put(g,NOMIT[i]+'-'+m,0,0,cs*KPERS[i],60,190);g.restore();
   g.restore();
 }
@@ -912,12 +942,15 @@ function disegnaPP(){
   g.globalAlpha=1;
   // sole
   const rel=S.rel, vis=Math.cos(rel);
-  if(vis>-0.15){
-    const raggio=Math.max(4,0.075*H*S.leggi.grandezzaSole/S.D);
+  const lontano=clamp((3.2-S.D)/1.8,0,1);
+  if(vis>-0.15&&lontano>0.02){
+    g.save(); g.globalAlpha=lontano;
+    const raggio=Math.max(2,0.075*H*S.leggi.grandezzaSole/(S.D*S.D>1?S.D*S.D:S.D));
     const sx=W/2+Math.sin(rel)*W*0.46, sy=H*0.6-Math.cos(rel)*H*0.48;
     const P=S.leggi.potenzaSole, sk=P<0.9?'sole-debole':P>1.2?'sole-fortissimo':'sole-normale';
     const nucleo={'sole-debole':81,'sole-normale':89,'sole-fortissimo':125}[sk];
     put(g,sk,sx,sy,(2*raggio/nucleo),100,100);
+    g.restore();
   }
   // colline
   put(g,'colline-lontane',X(0),Y(215),2*Sc,0,0);
