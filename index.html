@@ -293,7 +293,7 @@ const S = {
   H:1, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
   mese:3, compleanni:0, tempiCompleanni:[], ultimaFrasecompl:-99,
   coda:[], fumetto:null, storico:[], prog:[], attesa:null, episodio:false, ordineCambi:[], einstein:{visibile:false,testo:''},
-  occhi:0, neve:0, deserto:0, revCaldo:0, deMsg:0, ghiaccio:0, glMsg:0, guidaN:-2, guidaPausa:0, G:(function(){try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.guida')||'null');if(Array.isArray(m)&&m.length===10)return m.map(Boolean);}catch(e){}return Array(10).fill(false);})(), tempesta:0, bruciato:0, profondo:0, pupazzo:0, avanzando:false, vocePendente:false, confetti:[], fiocchi:[], flip:0, meseVecchio:3,
+  occhi:0, neve:0, deserto:0, revCaldo:0, deMsg:0, ghiaccio:0, glMsg:0, guidaN:-2, guidaPausa:0, G:(function(){try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.guida')||'null');if(Array.isArray(m)&&m.length===10)return m.map(Boolean);}catch(e){}return Array(10).fill(false);})(), tempesta:0, bruciato:0, profondo:0, pupazzo:0, avanzando:false, vocePendente:false, fiocchi:[], flip:0, meseVecchio:3,
   stelle:new Array(10).fill(false), banner:null, voce:true, normalitaVolte:0,
   terr:[], pallone:{x:0.52,y:0,vy:0}, festa:0, aut:0, headF:[0.2,0.17,0.15], albTipo:null, albPrima:null, albT0:0, albUltimo:0
 };
@@ -638,7 +638,7 @@ function fisicaTerrestri(dt){
 // ---------- sfide ----------
 function vinci(i){
   if(S.stelle[i])return;
-  S.stelle[i]=true; guidaVinta(i,false); salvaStelle(); aggiornaStelle(); lanciaConfetti();
+  S.stelle[i]=true; guidaVinta(i,false); salvaStelle(); aggiornaStelle();
 }
 function controllaSfide(){
   const L=S.leggi, c=(i,cond)=>{if(!cond)return; if(!S.stelle[i])vinci(i); else guidaVinta(i,true);};
@@ -720,7 +720,6 @@ function premioFinale(){ try{localStorage.setItem('capo-finita','1');}catch(e){}
 function salvaG(){try{localStorage.setItem('capoDelleLeggi.guida',JSON.stringify(S.G));}catch(e){}}
 function guidaVinta(i,festa){
   if(S.G[i])return; S.G[i]=true; salvaG();
-  if(festa){ lanciaConfetti(); }
 }
 const GUIDA=[
  ['Spegni la Gravità della Terra: voliamo!',['gravitaTerra']],
@@ -1130,7 +1129,6 @@ function disegnaPP(){
     if(S.fiocchi.length<(S.zona==='gelo'?50:20))S.fiocchi.push({x:Math.random()*W,y:-5,v:20+Math.random()*30,r:1.5+Math.random()*2.2});
   }
   g.fillStyle='rgba(255,255,255,.9)'; S.fiocchi.forEach(f=>{g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});
-  S.confetti.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-4,-2,8,4);g.restore();});
   // senza gravità l'aria se ne va e il cielo diventa nero; con poca gravità si scurisce un po'
   S.aria=S.aria===undefined?1:S.aria; S.tVisto=S.tVisto||S.t; const passo=Math.max(0,Math.min(1,S.t-S.tVisto)); S.tVisto=S.t;
   S.aria+=((S.g<0.03?0:S.g<0.6?0.7:1)-S.aria)*Math.min(1,passo/6);
@@ -1232,12 +1230,6 @@ function aggiornaEinsteinDom(){
 function particelle(dt){
   S.fiocchi.forEach(f=>{f.y+=f.v*dt;f.x+=Math.sin(f.y*0.05)*0.3;});
   S.fiocchi=S.fiocchi.filter(f=>f.y<dims.ph);
-  S.confetti.forEach(p=>{p.y+=p.v*dt;p.x+=p.vx*dt;p.a+=p.w*dt;});
-  S.confetti=S.confetti.filter(p=>p.y<dims.ph+10);
-}
-function lanciaConfetti(){
-  const n=RID?30:80, cols=['#f0558f','#ffd23c','#4aa3e0','#6cc24a','#f08a2c','#a06ad8'];
-  for(let i=0;i<n;i++)S.confetti.push({x:Math.random()*dims.pw,y:-10-Math.random()*60,v:80+Math.random()*90,vx:(Math.random()-0.5)*50,a:Math.random()*6,w:(Math.random()-0.5)*(RID?2:5),c:cols[i%6]});
 }
 
 // ---------- ciclo ----------
