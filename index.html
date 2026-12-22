@@ -195,7 +195,8 @@ header{padding:6px 8px}
 <script id="file-impostazioni">
 const IMPOSTAZIONI = {
   tempi:{annoBase:24, giornoBase:6, esponenteAnno:3, tauD:4.5, tauRientro:5, tauTemp:6, tauRot:1, tauRotFerma:0.25, ampiezzaStagione:3, esponenteInclinazione:2, passoMax:0.05, fineCorsaD:1000000, minD:0.55, tauLuceVista:0.14, faseIniziale:0.325},
-  termometro:{tolleranza:1.5, tMin:-25, tMax:55,
+  termometro:{tolleranza:1.5, tMin:-25, tMax:100,   // sopra il primo gran caldo c'è ancora posto per peggiorare
+   
     zone:[{id:'gelo',max:-5,nome:'Gelo'},{id:'freddo',max:8,nome:'Freddo'},{id:'giusto',max:28,nome:'Giusto'},{id:'caldo',max:38,nome:'Caldo'},{id:'caldissimo',max:Infinity,nome:'Caldissimo'}]},
   fumetti:{durataMinima:3, secondiPerCarattere:0.075, attesaEinstein:2, attesaLamentelaMax:4, attesaLamentelaNonTermica:1.5},
   mesi:['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],
@@ -290,7 +291,7 @@ const S = {
   pos:{}, leggi:{},
   D:1, theta:0, fase:T.faseIniziale, anno:24, libero:false, p:{x:1,y:0}, v:{x:0,y:0}, rientro:false, traccia:[],
   rel:0.4, rotEff:1, g:1,
-  H:1, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
+  H:1, lato:null, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
   mese:3, compleanni:0, tempiCompleanni:[], ultimaFrasecompl:-99,
   coda:[], fumetto:null, storico:[], prog:[], attesa:null, episodio:false, ordineCambi:[], einstein:{visibile:false,testo:''},
   occhi:0, neve:0, deserto:0, revCaldo:0, deMsg:0, ghiaccio:0, glMsg:0, guidaN:-2, guidaPausa:0, G:(function(){try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.guida')||'null');if(Array.isArray(m)&&m.length===10)return m.map(Boolean);}catch(e){}return Array(10).fill(false);})(), tempesta:0, bruciato:0, profondo:0, pupazzo:0, avanzando:false, vocePendente:false, fiocchi:[], flip:0, meseVecchio:3,
@@ -321,7 +322,9 @@ function tempObiettivo(){
   const H=calcolaH(S.D);
   const amp=3+9*(1-clamp(S.rotEff,0,1))+48*clamp(1-S.rotEff*2,0,1);
   const dn=(S.luz-0.5)*2*amp;
-  const st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*(S.leggi.inclinazione>30?2.5:1)*stagioneCos(S.fase);
+  let st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*(S.leggi.inclinazione>30?2.5:1)*stagioneCos(S.fase);
+  // con un'altra legge calda le stagioni possono solo aggiungere caldo (col gran freddo solo freddo)
+  if(H>1.2||(S.leggi.rotazione===0&&S.luz>0.9))st=Math.max(0,st); else if(H<0.8||(S.leggi.rotazione===0&&S.luz<0.1))st=Math.min(0,st);
   return clamp(20+(S.D>1.6?48:24)*Math.log2(Math.max(H,1e-6))*(S.D>1.6?1-0.5*Math.min(1,1.6/S.D):1)+dn+st,-270,IMP.termometro.tMax);
 }
 function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'primavera':m>=5&&m<=7?'estate':m>=8&&m<=10?'autunno':'inverno';}
@@ -448,8 +451,12 @@ function cambia(id,idx){
   if(S.pos[id]===idx)return true;
   const Tprima=tempObiettivo(), zonaPrima=S.zona;
   S.pos[id]=idx; S.leggi[id]=pos.valore; S.idle=0;
+  // la Terra che si ferma col deserto resta ferma di giorno, col ghiaccio di notte: la scena non salta mai dall'altra parte
+  if(id==='rotazione')S.lato=pos.valore!==0?null:(zonaPrima==='caldo'||zonaPrima==='caldissimo'||S.deserto>0.3)?0:(zonaPrima==='freddo'||zonaPrima==='gelo'||S.ghiaccio>0.3)?Math.PI:null;
   capoProva(id,!!pos.reale);
-  if(id==='gravitaSole'&&!pos.reale)avviaFilmato(idx===0?'meno':'piu'); else fermaFilmato();
+  // il filmino parte da un prato in una giornata normale: si mostra solo se la scena è davvero così, mai sopra il deserto o il ghiaccio
+  const prato=S.zona==='giusto'&&S.deserto<0.05&&S.ghiaccio<0.05&&S.neve<0.05&&nonNormali().every(x=>x==='gravitaSole')&&!S.libero&&Math.abs(S.D-1)<0.1;
+  if(id==='gravitaSole'&&!pos.reale&&prato)avviaFilmato(idx===0?'meno':'piu'); else fermaFilmato();
   if(id==='gravitaTerra'){S.pallone.vy=0.9;}
   S.prog.length=0; S.coda.length=0; S.attesa=null; S.einstein.visibile=false;
   if(!pos.reale){
@@ -463,6 +470,8 @@ function cambia(id,idx){
     if((zonaPrima==='caldo'||zonaPrima==='caldissimo')&&Tdopo>Tprima+0.5)peg='caldo';
     if((zonaPrima==='freddo'||zonaPrima==='gelo')&&Tdopo<Tprima-0.5)peg='freddo';
     if(!termica(id)&&id!=='rotazione')peg=null;
+    if(id==='gravitaSole'&&pos.valore>1&&(zonaPrima==='caldo'||zonaPrima==='caldissimo'))peg='caldo';   // ci si avvicina al Sole col deserto: peggiora
+    if(id==='gravitaSole'&&pos.valore===0&&(zonaPrima==='freddo'||zonaPrima==='gelo'))peg='freddo';
     S.attesa={t0:S.t,zona:zonaPrima,termico:termica(id),peg};
   }else{
     chiudiFumettoCorto();
@@ -488,6 +497,7 @@ function risolviPosizione(id,p){
 }
 function rimettiAPosto(){
   LEGGI.forEach(l=>{const i=l.posizioni.findIndex(p=>p.reale);S.pos[l.id]=i;S.leggi[l.id]=l.posizioni[i].valore;});
+  S.lato=null;
   S.prog.length=0; S.coda.length=0; S.attesa=null; S.idle=0; S.revCaldo=0; S.deMsg=0; S.glMsg=0; S.ordineCambi=[];
   chiudiFumettoCorto(); S.einstein.visibile=false; S.einstein.testo=''; S.pallone.vy=0.5; S.filmato=null;
   aggiornaCarte(); aggiornaEinsteinDom();
@@ -524,6 +534,7 @@ function step(dt){
   const tr=S.traccia; if(!tr.length||Math.hypot(tr[tr.length-1].x-px,tr[tr.length-1].y-py)>0.03*Math.max(1,S.D/2)){tr.push({x:px,y:py});if(tr.length>60)tr.shift();}
   S.rotEff+=(L.rotazione-S.rotEff)*aiTau(L.rotazione===0?T.tauRotFerma:T.tauRot);
   S.rel+=(2*Math.PI/T.giornoBase)*S.rotEff*dt;
+  if(L.rotazione===0&&S.lato!=null)S.rel+=Math.atan2(Math.sin(S.lato-S.rel),Math.cos(S.lato-S.rel))*aiTau(0.6);
   S.luz=luceDa(S.rel);
   S.luzVis+=(S.luz*(S.D>1.6?clamp(1.6/S.D-0.25,0,1):1)-S.luzVis)*aiTau(T.tauLuceVista);
   S.H=calcolaH(S.D);
@@ -551,6 +562,7 @@ function step(dt){
   S.neve+=(nTarget-S.neve)*aiTau(1.5);
   if(!(S.zona==='caldo'||S.zona==='caldissimo'))S.revCaldo=0;
   { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(cl((T0-25)/11)*cl(S.espC/3)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
+  S.tFieno=S.deserto>0.75?(S.tFieno||0)+dt:0;   // secondi di vero deserto: la balla di fieno passa solo dopo
   fasiEstreme(dt);
   if(S.ghiaccio>0.55&&!S.glMsg){S.glMsg=1;accoda({testo:TS.comuni.ghiaccioNasce,chi:2,tipo:'lamentela',modo:'fumetto'},true);}
   if(S.ghiaccio<0.1)S.glMsg=0;
@@ -1069,10 +1081,12 @@ function disegnaPP(){
     g.restore();
     if(d>0.5){ g.save(); g.strokeStyle=`rgba(255,235,190,${0.14*d+0.14*br})`; g.lineWidth=2*Sc; for(let k=0;k<5;k++){g.beginPath();for(let xx=0;xx<=W;xx+=W/40){const y2=Y(450+k*18)+Math.sin(xx*0.02+S.tAnim*2+k)*5*Sc;xx===0?g.moveTo(xx,y2):g.lineTo(xx,y2);}g.stroke();} g.restore(); }
     if(br>0.03){g.fillStyle=`rgba(255,120,40,${0.18*br*(0.4+0.6*S.luzVis)})`; g.fillRect(0,0,W,H);}
+    const oltre=Math.max(0,Math.min(1,(S.temp-60)/35));   // ancora peggio del primo gran caldo: tutto si fa rosso fuoco
+    if(oltre>0.02){g.fillStyle=`rgba(190,35,0,${0.3*oltre})`; g.fillRect(0,0,W,H);}
   }
-  // gran caldo: passa la balla di fieno che rotola, come nei cartoni (solo nella scena delle persone)
-  if((S.zona==='caldo'||S.zona==='caldissimo')&&!RID){
-    const giro=S.tAnim%5.5, r=62*Sc, x=-2*r+giro/4.2*(W+4*r), y=Y(800)-r-Math.abs(Math.sin(giro*5))*r*1.1;
+  // deserto del Far West: la balla di fieno rotola solo quando il deserto c'è già da un po' (solo nella scena delle persone)
+  if(S.tFieno>=7&&!RID){
+    const giro=(S.tFieno-7)%11, r=62*Sc, x=-2*r+giro/4.2*(W+4*r), y=Y(800)-r-Math.abs(Math.sin(giro*5))*r*1.1;
     if(x<W+2*r){ g.save(); g.fillStyle='rgba(90,55,15,.25)'; g.beginPath(); g.ellipse(x,Y(800),r*0.9,r*0.2,0,0,7); g.fill();
       g.translate(x,y); g.rotate(x/r); g.fillStyle='rgba(214,170,80,.55)'; g.beginPath(); g.arc(0,0,r*0.82,0,7); g.fill(); g.lineCap='round';
       for(let k=0;k<26;k++){ const q=k*2.4, rr=r*(0.45+(k%5)*0.14); g.strokeStyle=['#8a5a1e','#c9962f','#e8c25a','#a9741f'][k%4]; g.lineWidth=(1.6+k%3)*Sc;
@@ -1356,7 +1370,7 @@ function statoOggetto(){
     distanza:S.D, soleVisibile:S.soleVisibile!==false, gelato:S.gelato||0, arrosto:S.arrosto||0, anno:S.anno, mese:S.mese, nomeMese:IMP.mesi[S.mese], meseDurata:S.anno/12, durataGiorno:T.giornoBase/Math.max(S.rotEff,1e-6),
     rotazioneEffettiva:S.rotEff, luce:S.luz, luceVista:S.luzVis, notte:S.luzVis<0.3,
     calore:S.H, luminosita:S.luzVis*Math.min(1.6,S.H), temperatura:S.temp, temperaturaObiettivo:S.tempObiettivo,
-    termometro:S.zona, peso:S.g, stagione:nomeStagione(), albero:(S.leggi.inclinazione<5?'estate':nomeStagione()), neve:S.neve, deserto:S.deserto, ghiaccio:S.ghiaccio, tempesta:S.tempesta, bruciato:S.bruciato,
+    termometro:S.zona, peso:S.g, stagione:nomeStagione(), albero:(S.leggi.inclinazione<5?'estate':nomeStagione()), neve:S.neve, deserto:S.deserto, tempoFieno:S.tFieno||0, ghiaccio:S.ghiaccio, tempesta:S.tempesta, bruciato:S.bruciato,
     compleanni:S.compleanni, festa:S.mese===IMP.meseCompleanno,
     sole:{raggioCielo:0.075*S.leggi.grandezzaSole/S.D, colore:S.leggi.potenzaSole<0.9?'arancione':S.leggi.potenzaSole>1.2?'bianco':'giallo'},
     cielo:{colore:rgb(coloriCielo().top), arancione:S.H<0.85&&S.luzVis>0.5, abbagliante:S.H>1.3&&S.luzVis>0.5},
