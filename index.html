@@ -657,7 +657,8 @@ function controllaSfide(){
 
 // ---------- DOM: carte ----------
 const ICONE=['icona-1-gravita-sole','icona-3-rotazione','icona-4-grandezza-sole','icona-5-potenza-sole','icona-6-gravita-terra','icona-7-inclinazione'];
-const SIMBOLO_POS=(i,k)=>{const n=['meno','normale','piu'][i===5?[0,0,1][k]:k];return 'simbolo-'+(i+1)+'-'+n;};
+// il numero del disegno è quello dell'icona della legge (non il suo posto nella lista: il 2 era la legge tolta)
+const SIMBOLO_POS=(i,k)=>{const num=ICONE[i].split('-')[1]; const n=['meno','normale','piu'][num==='6'?[0,0,1][k]:k];return 'simbolo-'+num+'-'+n;};
 function barre(n){return `<svg class="barre" viewBox="0 0 40 28" aria-hidden="true">${[0,1,2].map(i=>{const h=8+i*8;return `<rect class="${i<n?'v':'u'}" x="${1+i*13}" y="${27-h}" width="12" height="${h}" rx="2.5"/>`;}).join('')}</svg>`;}
 const REALE='<svg class="reale" viewBox="0 0 28 28" role="img" aria-label="Come nella realtà"><circle cx="14" cy="14" r="12.5" fill="#1f8a7d" stroke="#fff" stroke-width="2.5"/><path d="M14 6l2.3 5 5.4.6-4 3.7 1.1 5.3-4.8-2.7-4.8 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#fff"/></svg>';
 S.sel='gravitaSole';
