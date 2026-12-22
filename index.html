@@ -882,24 +882,33 @@ function disegnaSpazio(){
   const bg=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.75);
   bg.addColorStop(0,'#27386f'); bg.addColorStop(1,'#0a0f2e'); g.fillStyle=bg; g.fillRect(0,0,W,H);
   // allontanandosi le stelle scorrono all'indietro: si vede che la Terra sta viaggiando
-  if(S.libero&&!RID){const n=Math.hypot(S.v.x,S.v.y)||1;S.scorri=S.scorri||{x:0,y:0};S.scorri.x-=S.v.x/n*0.0007;S.scorri.y+=S.v.y/n*0.0007;}
+  if(S.libero&&!RID){const n=Math.hypot(S.v.x,S.v.y)||1;S.scorri=S.scorri||{x:0,y:0};S.scorri.x-=S.v.x/n*0.0035;S.scorri.y+=S.v.y/n*0.0035;}
   const sc=S.scorri||{x:0,y:0};
-  STELLE.forEach(s=>{g.globalAlpha=0.5+0.4*Math.sin(S.tAnim*0.6+s.f);g.fillStyle='#fff6d6';g.beginPath();g.arc(frac(s.x+sc.x*(0.5+s.r*0.4))*W,frac(s.y+sc.y*(0.5+s.r*0.4))*H,s.r,0,7);g.fill();});
+  const vn=S.libero&&!RID?Math.hypot(S.v.x,S.v.y):0;
+  STELLE.forEach(s=>{g.globalAlpha=0.5+0.4*Math.sin(S.tAnim*0.6+s.f);g.fillStyle='#fff6d6';const sx=frac(s.x+sc.x*(0.5+s.r*0.4))*W,sy=frac(s.y+sc.y*(0.5+s.r*0.4))*H;g.beginPath();g.arc(sx,sy,s.r,0,7);g.fill();
+    if(vn>0.001){g.strokeStyle='rgba(255,246,214,.45)';g.lineWidth=s.r;g.lineCap='round';g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+S.v.x/vn*s.r*16,sy-S.v.y/vn*s.r*16);g.stroke();}});   // scie: la Terra corre
   g.globalAlpha=1;
   const cx=W/2, cy=H/2, Rpx=Math.min(W,H)/2*0.9;
-  const bersaglio=Math.max(1.4,S.D*(S.libero?1.45:1.22));
-  viewR+=(bersaglio-viewR)*0.03; if(S.libero&&viewR<bersaglio*0.9)viewR=bersaglio*0.9;   // la Terra non esce mai dal riquadro
+  // lontano dal Sole la telecamera segue la Terra: il Sole resta indietro ed esce dal riquadro
+  const segue=smooth(clamp((S.D-1.3)/1.2,0,1));
+  const bersaglio=Math.max(1.4,Math.min(S.D,2.5)*1.22)*(1-segue)+1.5*segue;
+  viewR+=(bersaglio-viewR)*0.03;
   const u=Rpx/viewR;
-  g.strokeStyle='rgba(255,240,200,.45)'; g.lineWidth=2; g.setLineDash([7,7]); g.beginPath(); g.arc(cx,cy,u,0,7); g.stroke(); g.setLineDash([]);
+  const terraP=S.pos2||{x:S.D,y:0};
+  const ox=cx, oy=cy;
+  const camx=terraP.x*segue, camy=terraP.y*segue;
+  const solx=ox-camx*u, soly=oy+camy*u;
+  S.soleVisibile=solx>-60&&solx<W+60&&soly>-60&&soly<H+60;
+  g.strokeStyle='rgba(255,240,200,.45)'; g.lineWidth=2; g.setLineDash([7,7]); g.beginPath(); g.arc(solx,soly,u,0,7); g.stroke(); g.setLineDash([]);
   const tr=S.traccia;
-  for(let i=1;i<tr.length;i++){g.strokeStyle=`rgba(255,220,150,${i/tr.length*0.5})`;g.lineWidth=3;g.beginPath();g.moveTo(cx+tr[i-1].x*u,cy-tr[i-1].y*u);g.lineTo(cx+tr[i].x*u,cy-tr[i].y*u);g.stroke();}
+  for(let i=1;i<tr.length;i++){g.strokeStyle=`rgba(255,220,150,${i/tr.length*0.5})`;g.lineWidth=3;g.beginPath();g.moveTo(solx+tr[i-1].x*u,soly-tr[i-1].y*u);g.lineTo(solx+tr[i].x*u,soly-tr[i].y*u);g.stroke();}
   const sr=0.19*u*Math.pow(S.leggi.grandezzaSole,0.9);
   const P=S.leggi.potenzaSole;
   const sk=P<0.9?'sole-debole':P>1.2?'sole-fortissimo':'sole-normale';
   const nucleo={'sole-debole':81,'sole-normale':89,'sole-fortissimo':125}[sk];
-  put(g,sk,cx,cy,(2*sr/nucleo),100,100);
+  put(g,sk,solx,soly,(2*sr/nucleo),100,100);
   const p=S.pos2||{x:S.D,y:0};
-  const ex=cx+p.x*u, ey=cy-p.y*u;
+  const ex=solx+p.x*u, ey=soly-p.y*u;
   const er=clamp(0.11*u,14,30);
   const sunDir=Math.atan2(-p.y,-p.x);
   const cas=sunDir+S.rel;
@@ -907,10 +916,12 @@ function disegnaSpazio(){
   { const G=S.leggi.gravitaSole; g.save(); g.lineCap='round';
     if(G===0){ g.setLineDash([4,26]); g.strokeStyle='rgba(180,190,220,.45)'; g.lineWidth=3; }
     else { g.strokeStyle=G>1?'rgba(255,170,70,.95)':'rgba(255,236,170,.8)'; g.lineWidth=G>1?9:3.5; }
-    g.beginPath(); g.moveTo(cx,cy); g.lineTo(ex,ey); g.stroke(); g.restore(); }
+    g.beginPath(); g.moveTo(solx,soly); g.lineTo(ex,ey); if(!(G===0&&S.D>2))g.stroke(); g.restore(); }
   put(g,'terra-aria',ex,ey,ez,200,200);
   g.save(); g.translate(ex,ey); g.rotate(-cas); put(g,'terra-gira',0,0,ez,200,200); g.restore();
   g.save(); g.translate(ex,ey); g.rotate(-sunDir+Math.PI*3/4); put(g,'terra-luce',0,0,ez,200,200); g.restore();
+  const buio=clamp((S.D-1.5)/4,0,0.55);
+  if(buio>0){g.fillStyle=`rgba(6,10,40,${buio})`;g.beginPath();g.arc(ex,ey,er,0,7);g.fill();}   // senza Sole anche la Terra si fa scura
   const inc=S.leggi.inclinazione*Math.PI/180;
   g.strokeStyle='#ffe9a8'; g.lineWidth=2.5; g.lineCap='round'; g.beginPath();
   g.moveTo(ex-Math.sin(inc)*er*1.9,ey+Math.cos(inc)*er*1.9); g.lineTo(ex+Math.sin(inc)*er*1.9,ey-Math.cos(inc)*er*1.9); g.stroke();
@@ -1329,7 +1340,7 @@ function statoOggetto(){
   const h=S.storico; let sov=0; for(let i=1;i<h.length;i++){if(h[i-1].t1===null||h[i].t0<h[i-1].t1-1e-9)sov++;}
   return {
     tempo:S.t, leggi:{...S.leggi}, posizioni:{...S.pos},
-    distanza:S.D, gelato:S.gelato||0, arrosto:S.arrosto||0, anno:S.anno, mese:S.mese, nomeMese:IMP.mesi[S.mese], meseDurata:S.anno/12, durataGiorno:T.giornoBase/Math.max(S.rotEff,1e-6),
+    distanza:S.D, soleVisibile:S.soleVisibile!==false, gelato:S.gelato||0, arrosto:S.arrosto||0, anno:S.anno, mese:S.mese, nomeMese:IMP.mesi[S.mese], meseDurata:S.anno/12, durataGiorno:T.giornoBase/Math.max(S.rotEff,1e-6),
     rotazioneEffettiva:S.rotEff, luce:S.luz, luceVista:S.luzVis, notte:S.luzVis<0.3,
     calore:S.H, luminosita:S.luzVis*Math.min(1.6,S.H), temperatura:S.temp, temperaturaObiettivo:S.tempObiettivo,
     termometro:S.zona, peso:S.g, stagione:nomeStagione(), albero:(S.leggi.inclinazione<5?'estate':nomeStagione()), neve:S.neve, deserto:S.deserto, ghiaccio:S.ghiaccio, tempesta:S.tempesta, bruciato:S.bruciato,
