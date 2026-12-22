@@ -171,7 +171,7 @@ header{padding:6px 8px}
     <div id="colPP">
       <div id="primoPiano" class="vista">
         <div id="fumetto" aria-live="polite"><div class="nuvola"><span class="nome"></span><span class="testo"></span></div><div id="banner"></div></div>
-        <div class="area"><canvas id="cvPP" aria-label="Il primo piano sulla Terra"></canvas><div id="filmato" aria-hidden="true"><div class="fr"></div><div class="fr"></div></div></div>
+        <div class="area"><canvas id="cvPP" aria-label="Il primo piano sulla Terra"></canvas><div id="filmato" aria-hidden="true"><div class="fr"></div><div class="fr"></div></div><canvas id="termoSopra" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none"></canvas></div>
       </div>
       <div id="einstein" aria-live="polite">
         <img id="imgEinstein" width="74" height="88" alt="" aria-hidden="true">
@@ -777,7 +777,8 @@ const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando t
    +'#guida .gn{flex:0 0 auto;min-width:54px;height:40px;border-radius:20px;background:#1c6dae;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;padding:0 8px}'
    +'#guida .gt{flex:1 1 auto;line-height:1.2}#guida button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #1c6dae;background:#ffd23c;cursor:pointer;padding:0}'
    +'#guida.libera{background:#d8f2c4}@keyframes guidaLuce{0%,100%{box-shadow:0 0 0 4px rgba(255,210,60,.55)}50%{box-shadow:0 0 0 9px rgba(255,210,60,.95)}}'
-   +'.dk.guidata,#bRimetti.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}';
+   +'.dk.guidata,#bRimetti.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}'
+   +'#frecciaRimetti{position:fixed;z-index:60;width:76px;height:104px;pointer-events:none;display:none;animation:frecciaRimetti .8s ease-in-out infinite}@keyframes frecciaRimetti{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.25;transform:translateY(14px)}}';
   document.head.appendChild(st);
   const area=document.getElementById('cvSpazio'); const col=area&&area.parentElement&&area.parentElement.parentElement; if(!col)return;
   col.style.position=col.style.position||'relative';
@@ -801,6 +802,14 @@ function chiediRimetti(){
   const d=document.getElementById('guida'); if(d){d.querySelector('.gt').textContent=GUIDA_RESET;d.style.display='flex';}
   document.querySelectorAll('.guidata').forEach(e=>e.classList.remove('guidata'));
   document.getElementById('bRimetti').classList.add('guidata'); parla(GUIDA_RESET,3);
+}
+// il bambino non vede da solo il pulsante rosso: freccia che lampeggia sotto, finché deve toccarlo (utente 22/12/2026)
+function frecciaRimetti(){
+  const b=document.getElementById('bRimetti'); let f=document.getElementById('frecciaRimetti');
+  if(!f){f=document.createElement('div'); f.id='frecciaRimetti'; f.setAttribute('aria-hidden','true'); f.innerHTML='<svg viewBox="0 0 76 104" width="76" height="104"><path d="M38 4L72 46H52V98H24V46H4Z" fill="#ffd23c" stroke="#0c2f4c" stroke-width="6" stroke-linejoin="round"/></svg>'; document.body.appendChild(f);}
+  const serve=b.classList.contains('guidata')||(S.guidaN===GUIDA.length-1&&!S.G[GUIDA.length-1]&&!tuttoNormale());
+  if(!serve||tuttoNormale()||S.introAttiva||document.getElementById('modale').style.display==='flex'){f.style.display='none';return;}
+  const r=b.getBoundingClientRect(); f.style.left=(r.left+r.width/2-38)+'px'; f.style.top=(r.bottom+6)+'px'; f.style.display='block';
 }
 function guidaStep(){
   if(S.avanzando)return;
@@ -1187,6 +1196,11 @@ function disegnaPP(){
   if(S.rotEff>3&&!RID){ g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=Math.max(1,2*Sc); for(let k=0;k<22;k++){ const bx=((S.tAnim*(420+k%5*60)*Sc+k*173)%(W*1.4))-W*0.2, by=H*(0.15+((k*29)%83)/100); g.beginPath(); g.moveTo(bx,by); g.lineTo(bx+(30+k%4*16)*Sc,by); g.stroke(); } }
   disegnaCalendario(g,W,H);
   disegnaTermometro(g,W,H);
+  // il termometro c'è sempre, anche sopra i disegni del filmino (utente 22/12/2026: «La temperatura ci deve stare sempre»)
+  const ts=document.getElementById('termoSopra'), c=g.canvas;
+  if(ts.width!==c.width||ts.height!==c.height){ts.width=c.width;ts.height=c.height;}
+  const gt=ts.getContext('2d'); gt.setTransform(1,0,0,1,0,0); gt.clearRect(0,0,ts.width,ts.height);
+  if(S.filmato){gt.setTransform(g.getTransform()); disegnaTermometro(gt,W,H);}
   disegnaFumettoDom(W);
   aggiornaFilmato();
 }
@@ -1287,7 +1301,7 @@ function ciclo(ts){
   S.avanzando=false;
   if(S.introAttiva)dt=0;   // mentre Einstein spiega, il gioco aspetta
   while(dt>1e-6){const d=Math.min(dt,T.passoMax);step(d);dt-=d;}
-  disegnaSpazio(); disegnaPP(); aggiornaEinsteinDom();
+  disegnaSpazio(); disegnaPP(); aggiornaEinsteinDom(); frecciaRimetti();
   requestAnimationFrame(ciclo);
 }
 
