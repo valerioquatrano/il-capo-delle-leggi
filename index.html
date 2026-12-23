@@ -327,14 +327,15 @@ const S = {
   H:1, lato:null, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
   mese:3, compleanni:0, tempiCompleanni:[], ultimaFrasecompl:-99,
   coda:[], fumetto:null, storico:[], prog:[], attesa:null, episodio:false, ordineCambi:[], einstein:{visibile:false,testo:''},
-  occhi:0, neve:0, deserto:0, revCaldo:0, deMsg:0, ghiaccio:0, glMsg:0, guidaN:-2, guidaPausa:0, G:(function(){try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.guida')||'null');if(Array.isArray(m)&&m.length===10)return m.map(Boolean);}catch(e){}return Array(10).fill(false);})(), tempesta:0, bruciato:0, profondo:0, pupazzo:0, avanzando:false, vocePendente:false, fiocchi:[], flip:0, meseVecchio:3,
+  occhi:0, neve:0, deserto:0, revCaldo:0, deMsg:0, ghiaccio:0, glMsg:0, guidaN:-2, guidaPausa:0, G:(function(){try{const m=JSON.parse(localStorage.getItem('capo-guida')||'null');if(Array.isArray(m)&&m.length===10)return m.map(Boolean);}catch(e){}return Array(10).fill(false);})(), tempesta:0, bruciato:0, profondo:0, pupazzo:0, avanzando:false, vocePendente:false, fiocchi:[], flip:0, meseVecchio:3,
   stelle:new Array(10).fill(false), banner:null, voce:true, normalitaVolte:0,
   terr:[], pallone:{x:0.52,y:0,vy:0}, festa:0, aut:0, headF:[0.2,0.17,0.15], albTipo:null, albPrima:null, albT0:0, albUltimo:0
 };
 LEGGI.forEach(l=>{const i=l.posizioni.findIndex(p=>p.reale);S.pos[l.id]=i;S.leggi[l.id]=l.posizioni[i].valore;});
 IMP.terrestri.forEach((c,i)=>S.terr.push({i,x:[0.30,0.44,0.58][i],y:0,vy:0,salto:2+i*0.6,hat:{libero:false,y:0,dx:0,vy:0,vx:0},mood:'giusto',cam:0}));
-try{const m=JSON.parse(localStorage.getItem('capoDelleLeggi.stelle')||'null'); if(Array.isArray(m)&&m.length===10)S.stelle=m.map(Boolean);}catch(e){}
-function salvaStelle(){try{localStorage.setItem('capoDelleLeggi.stelle',JSON.stringify(S.stelle));}catch(e){}}
+try{const m=JSON.parse(localStorage.getItem('capo-stelle')||'null'); if(Array.isArray(m)&&m.length===10)S.stelle=m.map(Boolean);}catch(e){}
+try{['guida','stelle'].forEach(k=>localStorage.removeItem('capoDelleLeggi.'+k));}catch(e){}   /* nomi vecchi: «Da capo» non li cancellava */
+function salvaStelle(){try{localStorage.setItem('capo-stelle',JSON.stringify(S.stelle));}catch(e){}}
 
 // ---------- utilità motore ----------
 const defLegge=id=>LEGGI.find(l=>l.id===id);
@@ -768,7 +769,7 @@ function costruisciCarte(){
 }
 // le icone nascono grigie e si sbloccano una a una con le sfide (utente 23/12/2026)
 function sblocca(){
-  let n=S.G.findIndex(x=>!x), tutte=n<0; try{tutte=tutte||!!localStorage.getItem('capo-finita');}catch(e){}
+  let n=S.G.findIndex(x=>!x); const tutte=n<0;
   if(S.guidaN>=0&&S.guidaN<n)n=S.guidaN;
   const si=new Set((tutte?GUIDA:GUIDA.slice(0,n+1)).flatMap(x=>x[1]));
   document.querySelectorAll('.dk').forEach(b=>{b.disabled=!si.has(b.dataset.sel);});
@@ -817,7 +818,7 @@ function capoProva(id,reale){
 // il badge si dà una volta sola, come ultima cosa: la consegna la disegna il gioco (window.PREMIAZIONE), il video di Einstein lo fa partire il menu
 function premioFinale(){ try{localStorage.setItem('capo-finita','1');}catch(e){} }
 // ---------- guida delle sfide: un tutorial passo per passo, poi libertà (utente 21/12/2026) ----------
-function salvaG(){try{localStorage.setItem('capoDelleLeggi.guida',JSON.stringify(S.G));}catch(e){}}
+function salvaG(){try{localStorage.setItem('capo-guida',JSON.stringify(S.G));}catch(e){}}
 function guidaVinta(i,festa){
   if(S.G[i])return; S.G[i]=true; salvaG();
 }
