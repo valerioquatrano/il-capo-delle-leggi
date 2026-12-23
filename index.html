@@ -262,7 +262,7 @@ const TESTI = {
     'gravitaSole.fortissima':{s:'Ehi, ci avviciniamo al Sole!', l:'Che caldo! Il gelato si scioglie!', e:'Il filo tira più forte: la Terra si avvicina al Sole e fa più caldo. Il giro è più veloce, e il compleanno arriva prima!'},
     'rotazione.ferma.giorno':{s:'Ehi, il Sole si è fermato!', l:'Il Sole è incollato al cielo!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, il giorno dura sei mesi.'},
     'rotazione.ferma.notte':{s:'Ehi, non arriva la mattina?', l:'Qui è notte da una settimana!', e:'La Terra gira come una trottola: un giro è un giorno. Se si ferma, la notte dura sei mesi.'},
-    'rotazione.velocissima':{s:'Wooo, che giravolta!', l:'Buongiorno! Buonanotte! Basta giostra!', e:'Se la Terra gira più in fretta, i giorni sono cortissimi.'},
+    'rotazione.velocissima':{s:'Il Sole corre nel cielo!', l:'È già buio? Mi ero appena alzato!', e:'Se la Terra gira più in fretta, i giorni sono cortissimi.'},
     'grandezzaSole.piccolo':{s:'Ehi, dov’è il Sole grande?', l:'Il Sole è una pallina!', e:'Un Sole più piccolo dà meno luce e meno calore. Quello vero è enorme!'},
     'grandezzaSole.gigante':{s:'Ehi, il Sole si gonfia!', l:'Il Sole è quasi il doppio! Tutti all’ombra!', e:'Un Sole più grande dà più luce e più calore.'},
     'potenzaSole.debole':{s:'Ehi, la luce è più debole!', l:'Sembra sempre ora di cena!', e:'Il Sole è una stella. Se brilla meno, c’è meno luce e meno calore.'},
@@ -322,7 +322,7 @@ const erroriPagina=[]; window.addEventListener('error',e=>erroriPagina.push(Stri
 const S = {
   t:0, idle:0, tAnim:0,
   pos:{}, leggi:{},
-  D:1, theta:0, fase:T.faseIniziale, anno:24, libero:false, p:{x:1,y:0}, v:{x:0,y:0}, rientro:false, traccia:[],
+  D:1, theta:2*Math.PI*T.faseIniziale, fase:T.faseIniziale, anno:24, libero:false, p:{x:1,y:0}, v:{x:0,y:0}, rientro:false, traccia:[],
   rel:0.4, rotEff:1, g:1,
   H:1, lato:null, luz:1, luzVis:1, temp:20, tempObiettivo:20, zonaIdx:2, zona:'giusto',
   mese:3, compleanni:0, tempiCompleanni:[], ultimaFrasecompl:-99,
@@ -353,12 +353,12 @@ function luceDa(rel){return smooth((Math.cos(rel)+0.12)/0.4);}
 function stagioneCos(fase){return -Math.cos(2*Math.PI*frac(fase));}
 function tempObiettivo(){
   const H=calcolaH(S.D);
-  const amp=3+9*(1-clamp(S.rotEff,0,1))+48*clamp(1-S.rotEff*2,0,1);
+  const amp=(S.g<0.03?60:0)+3+9*(1-clamp(S.rotEff,0,1))+48*clamp(1-S.rotEff*2,0,1);
   const dn=(S.luz-0.5)*2*amp;
   let st=Math.pow(S.leggi.inclinazione/23,T.esponenteInclinazione)*T.ampiezzaStagione*(S.leggi.inclinazione>30?2.5:1)*stagioneCos(S.fase);
   // con un'altra legge calda le stagioni possono solo aggiungere caldo (col gran freddo solo freddo)
   if(H>1.2||(S.leggi.rotazione===0&&S.luz>0.9))st=Math.max(0,st); else if(H<0.8||(S.leggi.rotazione===0&&S.luz<0.1))st=Math.min(0,st);
-  return clamp(20+(S.D>1.6?48:24)*Math.log2(Math.max(H,1e-6))*(S.D>1.6?1-0.5*Math.min(1,1.6/S.D):1)+dn+st,-270,IMP.termometro.tMax);
+  return clamp(20+(S.D>1.6?48:(H<1&&S.leggi.gravitaSole!==0?60:24))*Math.log2(Math.max(H,1e-6))*(S.D>1.6?1-0.5*Math.min(1,1.6/S.D):1)+dn+st,-240,IMP.termometro.tMax);
 }
 function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'primavera':m>=5&&m<=7?'estate':m>=8&&m<=10?'autunno':'inverno';}
 
@@ -366,7 +366,7 @@ function nomeStagione(){const m=Math.floor(frac(S.fase)*12);return m>=2&&m<=4?'p
 function durataFrase(t){return Math.max(IMP.fumetti.durataMinima,t.length*IMP.fumetti.secondiPerCarattere);}
 function accoda(it,fronte){ (fronte?S.coda.unshift(it):S.coda.push(it)); }
 // ---------- voci registrate (skill elevenlabs): mai la voce del browser; senza il file il personaggio resta zitto col fumetto ----------
-const VOCI={"Ehi, la Terra scappa via dal Sole!": "e-7432debdac.mp3", "Siamo al Polo Nord! Brrr!": "e-6d9bfc9152.mp3", "Un filo invisibile tiene la Terra vicina al Sole.": "e-6d77e9806b.mp3", "Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!": "e-d850706d22.mp3", "Ehi, ci avviciniamo al Sole!": "e-0f91834070.mp3", "Che caldo! Il gelato si scioglie!": "e-f5bb4ad914.mp3", "Il filo tira più forte: la Terra si avvicina al Sole e fa più caldo.": "e-f8b0cb4c98.mp3", "Il giro è più veloce, e il compleanno arriva prima!": "e-61fb23bb4a.mp3", "Ehi, il Sole si è fermato!": "e-e5a31c44f8.mp3", "Il Sole è incollato al cielo!": "e-07668ae9d2.mp3", "La Terra gira come una trottola: un giro è un giorno.": "e-fbfa67938a.mp3", "Se si ferma, il giorno dura sei mesi.": "e-c3e66ef649.mp3", "Ehi, non arriva la mattina?": "e-736240618a.mp3", "Qui è notte da una settimana!": "e-331e5477c7.mp3", "Se si ferma, la notte dura sei mesi.": "e-d5b17215b2.mp3", "Wooo, che giravolta!": "e-e4a22225d0.mp3", "Buongiorno! Buonanotte! Basta giostra!": "e-f4401bbf6c.mp3", "Se la Terra gira più in fretta, i giorni sono cortissimi.": "e-d38447dcc3.mp3", "Ehi, dov’è il Sole grande?": "e-7d4f7f97ed.mp3", "Il Sole è una pallina!": "e-d4e9284051.mp3", "Un Sole più piccolo dà meno luce e meno calore.": "e-1ff50de81f.mp3", "Quello vero è enorme!": "e-450ba3831c.mp3", "Ehi, il Sole si gonfia!": "e-20f20c0096.mp3", "Il Sole è quasi il doppio! Tutti all’ombra!": "e-a7c43edff9.mp3", "Un Sole più grande dà più luce e più calore.": "e-9679cc68b2.mp3", "Ehi, la luce è più debole!": "e-60a87052b5.mp3", "Sembra sempre ora di cena!": "e-79e68abb97.mp3", "Il Sole è una stella.": "e-738b9f38a4.mp3", "Se brilla meno, c’è meno luce e meno calore.": "e-32f5c556e5.mp3", "Ehi, che luce fortissima!": "e-1df6cb678e.mp3", "Occhiali da sole! Tutti all’ombra!": "e-a5b8634561.mp3", "Se il Sole brilla di più, c’è più luce e più calore.": "e-e2015f8163.mp3", "La sua luce viaggia circa 8 minuti per arrivare fino a noi.": "e-33d3dfe21b.mp3", "Ehi, mi sento leggerissimo!": "e-96d3e3047b.mp3", "Guarda che salto!": "e-ba5d5c2600.mp3", "La gravità tira tutto verso il basso.": "e-31c7a60a74.mp3", "Se è più debole, si salta altissimo.": "e-eb7f4e65f4.mp3", "Ehi, volo via!": "e-60f7e418ef.mp3", "Aiuto, voliamo!": "e-41cb550849.mp3", "La gravità ci tiene con i piedi per terra.": "e-f60e306c89.mp3", "Senza gravità, tutto galleggia.": "e-5fd4350a89.mp3", "Ehi, l’albero non cambia più!": "e-d1886f2099.mp3", "Dov’è finito l’inverno?": "e-a55675a02c.mp3", "Le stagioni ci sono perché la Terra è inclinata.": "e-09daab6cb1.mp3", "Se sta dritta, spariscono.": "e-74af289aca.mp3", "Ehi, che stagioni pazze!": "e-afd75a2985.mp3", "D’estate al mare, d’inverno sotto la neve!": "e-42595c6622.mp3", "Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).": "e-5e53710e4c.mp3", "Ancora più caldo?! Basta!": "e-428c64d8f8.mp3", "Ancora più freddo?! Brrr!": "e-88b1f50cf4.mp3", "Che caldo! Si squaglia il gelato!": "e-57708ed0d0.mp3", "Brrr! Che freddo tremendo!": "e-0c52ea86c5.mp3", "Un altro compleanno?! Basta torte!": "e-86af8a7880.mp3", "Evviva, è il compleanno di Viola!": "e-4fc27e118d.mp3", "Finalmente tutto è normale! Era un brutto sogno.": "e-0fce72f397.mp3", "Tocca un tondo e cambia una legge!": "e-6dfed89c68.mp3", "Ehi, allontanaci dal Sole! Stiamo cuocendo!": "e-edbfa889bc.mp3", "Sono un pollo arrosto! Allontanaci dal Sole!": "e-bfbabe64b9.mp3", "Pietà! Allontanaci, qui si scioglie tutto!": "e-fdbf7cfd1e.mp3", "Mi fumano i capelli! Allontanaci dal Sole!": "e-b0f74f3679.mp3", "Ehi, riavvicinaci al Sole! Siamo ghiaccioli!": "e-fa8133fd77.mp3", "Mi battono i denti! Avvicinaci al Sole!": "e-2d86a69db3.mp3", "Pietà! Riaccendi il Sole, ci congeliamo!": "e-fba6cc9ed3.mp3", "Ho il naso blu! Avvicinaci al Sole!": "e-45bb6164e7.mp3", "Dov’è finita la barchetta? Qui è tutto sabbia!": "e-740cbc0ad5.mp3", "Brrr! Sotto i piedi c’è solo ghiaccio!": "e-dac532aa1a.mp3", "Gravità del Sole": "e-86e6cb2b00.mp3", "Distanza dal Sole": "e-37e9f76c39.mp3", "Rotazione della Terra": "e-d95a87d35b.mp3", "Grandezza del Sole": "e-ed37fee8e8.mp3", "Potenza del Sole": "e-69a8e0d258.mp3", "Gravità della Terra": "e-2cbbe1364e.mp3", "Inclinazione della Terra": "e-3be3e27499.mp3", "Spegni la Gravità della Terra: voliamo!": "e-eafcd2fb03.mp3", "Spegni la Gravità del Sole: arriva il gelo!": "e-90c5d53ae4.mp3", "Fai il Sole gigante: il gelato si scioglie!": "e-5a50a3322c.mp3", "Terra vicina al Sole: tre compleanni di fila!": "e-94e9dddc88.mp3", "Spegni la Gravità: il compleanno non arriva!": "e-d2593ae46e.mp3", "Scegli la Rotazione più veloce: trottola!": "e-1381ca6f97.mp3", "Ferma la Rotazione: la notte la porto io!": "e-fb7febaed8.mp3", "Raddrizza la Terra: spariscono le stagioni!": "e-d13caa2aa7.mp3", "Sole debole, Gravità forte: termometro verde!": "e-b511a2bcf1.mp3", "Cambia una legge, poi premi Rimetti a posto!": "e-3cbaa896f3.mp3", "Ora rimetti a posto tu: tocca il bottone rosso.": "e-0d66fce23f.mp3", "Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!": "e-78f4b5a6a6.mp3", "È ancora giorno: rimetti Normale e aspetta la notte.": "e-4bb493c6eb.mp3", "Brr! Sono diventato un ghiacciolo!": "e-4566bbf0ac.mp3", "Ghiacciata! Non muovo neanche il naso!": "e-fa9b7a7dbc.mp3", "Riavvicina la Terra, che mi scongelo!": "e-61f1c3dd73.mp3", "Ehi, sono cotto! Sposta la Terra!": "e-e4328f0c35.mp3", "Gira gira, sembro un pollo arrosto!": "e-583c603d0a.mp3", "Mi sto rosolando, allontana la Terra!": "e-e0255a20fd.mp3", "Che bello, mi muovo di nuovo!": "e-77b95debc9.mp3", "Meno male, niente più girarrosto!": "e-f6547f768d.mp3", "Ciao! Sono Einstein.": "e-1ca7ed2886.mp3", "Il mondo ha delle leggi che nessuno cambia.": "e-491022c4a3.mp3", "La Terra gira: arrivano il giorno e la notte.": "e-786cbe5625.mp3", "Il Sole ci scalda mentre gli giriamo intorno.": "e-79ef6d8593.mp3", "E se fossi tu a cambiare le leggi?": "e-7e877491b8.mp3", "Togli la gravità e fai volare tutti!": "e-7f40c9f066.mp3", "Oppure allontani la Terra dal Sole.": "e-22347b1894.mp3", "Lo scoprirai in questa attività!": "e-a3cddf0a5e.mp3", "Pietà! Riavvicinaci al Sole, ci congeliamo!": "e-3165118296.mp3", "Ehi, il Sole piccolo scalda poco! Siamo ghiaccioli!": "e-b8a94bd2df.mp3", "Pietà! Ingrandisci il Sole, ci congeliamo!": "e-b06a30e257.mp3", "Ehi, il Sole brilla poco! Siamo ghiaccioli!": "e-68ffb69f0c.mp3", "Pietà! Fai brillare di più il Sole, ci congeliamo!": "e-e4620a4eb6.mp3", "Ehi, che notte lunga! Siamo ghiaccioli!": "e-591304392e.mp3", "Pietà! Fai girare la Terra, ci congeliamo!": "e-80caa57888.mp3", "Hai sbagliato.": "e-60d015aa16.mp3", "Pietà! Rimpicciolisci il Sole, stiamo cuocendo!": "e-c42439600e.mp3", "Sono un pollo arrosto! Il Sole è gigante!": "e-f56c2c5be7.mp3", "Pietà! Abbassa la luce del Sole, cuociamo!": "e-9e25ebb0bd.mp3", "Sono un pollo arrosto! Il Sole brilla troppo!": "e-3c4d9bc9ce.mp3", "Pietà! Fai girare la Terra, stiamo cuocendo!": "e-5ab17d7c28.mp3", "Sono un pollo arrosto! La Terra non gira!": "e-d30cb8cbe4.mp3"};
+const VOCI={"Ehi, la Terra scappa via dal Sole!": "e-7432debdac.mp3", "Siamo al Polo Nord! Brrr!": "e-6d9bfc9152.mp3", "Un filo invisibile tiene la Terra vicina al Sole.": "e-6d77e9806b.mp3", "Senza filo, la Terra scappa: fa freddo e il compleanno non arriva mai!": "e-d850706d22.mp3", "Ehi, ci avviciniamo al Sole!": "e-0f91834070.mp3", "Che caldo! Il gelato si scioglie!": "e-f5bb4ad914.mp3", "Il filo tira più forte: la Terra si avvicina al Sole e fa più caldo.": "e-f8b0cb4c98.mp3", "Il giro è più veloce, e il compleanno arriva prima!": "e-61fb23bb4a.mp3", "Ehi, il Sole si è fermato!": "e-e5a31c44f8.mp3", "Il Sole è incollato al cielo!": "e-07668ae9d2.mp3", "La Terra gira come una trottola: un giro è un giorno.": "e-fbfa67938a.mp3", "Se si ferma, il giorno dura sei mesi.": "e-c3e66ef649.mp3", "Ehi, non arriva la mattina?": "e-736240618a.mp3", "Qui è notte da una settimana!": "e-331e5477c7.mp3", "Se si ferma, la notte dura sei mesi.": "e-d5b17215b2.mp3", "Il Sole corre nel cielo!": "e-1df2bbf158.mp3", "È già buio? Mi ero appena alzato!": "e-e04e52acac.mp3", "Se la Terra gira più in fretta, i giorni sono cortissimi.": "e-d38447dcc3.mp3", "Ehi, dov’è il Sole grande?": "e-7d4f7f97ed.mp3", "Il Sole è una pallina!": "e-d4e9284051.mp3", "Un Sole più piccolo dà meno luce e meno calore.": "e-1ff50de81f.mp3", "Quello vero è enorme!": "e-450ba3831c.mp3", "Ehi, il Sole si gonfia!": "e-20f20c0096.mp3", "Il Sole è quasi il doppio! Tutti all’ombra!": "e-a7c43edff9.mp3", "Un Sole più grande dà più luce e più calore.": "e-9679cc68b2.mp3", "Ehi, la luce è più debole!": "e-60a87052b5.mp3", "Sembra sempre ora di cena!": "e-79e68abb97.mp3", "Il Sole è una stella.": "e-738b9f38a4.mp3", "Se brilla meno, c’è meno luce e meno calore.": "e-32f5c556e5.mp3", "Ehi, che luce fortissima!": "e-1df6cb678e.mp3", "Occhiali da sole! Tutti all’ombra!": "e-a5b8634561.mp3", "Se il Sole brilla di più, c’è più luce e più calore.": "e-e2015f8163.mp3", "La sua luce viaggia circa 8 minuti per arrivare fino a noi.": "e-33d3dfe21b.mp3", "Ehi, mi sento leggerissimo!": "e-96d3e3047b.mp3", "Guarda che salto!": "e-ba5d5c2600.mp3", "La gravità tira tutto verso il basso.": "e-31c7a60a74.mp3", "Se è più debole, si salta altissimo.": "e-eb7f4e65f4.mp3", "Ehi, volo via!": "e-60f7e418ef.mp3", "Aiuto, voliamo!": "e-41cb550849.mp3", "La gravità ci tiene con i piedi per terra.": "e-f60e306c89.mp3", "Senza gravità, tutto galleggia.": "e-5fd4350a89.mp3", "Ehi, l’albero non cambia più!": "e-d1886f2099.mp3", "Dov’è finito l’inverno?": "e-a55675a02c.mp3", "Le stagioni ci sono perché la Terra è inclinata.": "e-09daab6cb1.mp3", "Se sta dritta, spariscono.": "e-74af289aca.mp3", "Ehi, che stagioni pazze!": "e-afd75a2985.mp3", "D’estate al mare, d’inverno sotto la neve!": "e-42595c6622.mp3", "Quando la Terra è inclinata, a volte guarda più il Sole (estate), a volte meno (inverno).": "e-5e53710e4c.mp3", "Ancora più caldo?! Basta!": "e-428c64d8f8.mp3", "Ancora più freddo?! Brrr!": "e-88b1f50cf4.mp3", "Che caldo! Si squaglia il gelato!": "e-57708ed0d0.mp3", "Brrr! Che freddo tremendo!": "e-0c52ea86c5.mp3", "Un altro compleanno?! Basta torte!": "e-86af8a7880.mp3", "Evviva, è il compleanno di Viola!": "e-4fc27e118d.mp3", "Finalmente tutto è normale! Era un brutto sogno.": "e-0fce72f397.mp3", "Tocca un tondo e cambia una legge!": "e-6dfed89c68.mp3", "Ehi, allontanaci dal Sole! Stiamo cuocendo!": "e-edbfa889bc.mp3", "Sono un pollo arrosto! Allontanaci dal Sole!": "e-bfbabe64b9.mp3", "Pietà! Allontanaci, qui si scioglie tutto!": "e-fdbf7cfd1e.mp3", "Mi fumano i capelli! Allontanaci dal Sole!": "e-b0f74f3679.mp3", "Ehi, riavvicinaci al Sole! Siamo ghiaccioli!": "e-fa8133fd77.mp3", "Mi battono i denti! Avvicinaci al Sole!": "e-2d86a69db3.mp3", "Pietà! Riaccendi il Sole, ci congeliamo!": "e-fba6cc9ed3.mp3", "Ho il naso blu! Avvicinaci al Sole!": "e-45bb6164e7.mp3", "Dov’è finita la barchetta? Qui è tutto sabbia!": "e-740cbc0ad5.mp3", "Brrr! Sotto i piedi c’è solo ghiaccio!": "e-dac532aa1a.mp3", "Gravità del Sole": "e-86e6cb2b00.mp3", "Distanza dal Sole": "e-37e9f76c39.mp3", "Rotazione della Terra": "e-d95a87d35b.mp3", "Grandezza del Sole": "e-ed37fee8e8.mp3", "Potenza del Sole": "e-69a8e0d258.mp3", "Gravità della Terra": "e-2cbbe1364e.mp3", "Inclinazione della Terra": "e-3be3e27499.mp3", "Spegni la Gravità della Terra: voliamo!": "e-eafcd2fb03.mp3", "Spegni la Gravità del Sole: arriva il gelo!": "e-90c5d53ae4.mp3", "Fai il Sole gigante: il gelato si scioglie!": "e-5a50a3322c.mp3", "Terra vicina al Sole: tre compleanni di fila!": "e-94e9dddc88.mp3", "Spegni la Gravità: il compleanno non arriva!": "e-d2593ae46e.mp3", "Scegli la Rotazione più veloce: trottola!": "e-1381ca6f97.mp3", "Ferma la Rotazione: la notte la porto io!": "e-fb7febaed8.mp3", "Raddrizza la Terra: spariscono le stagioni!": "e-d13caa2aa7.mp3", "Sole debole, Gravità forte: termometro verde!": "e-b511a2bcf1.mp3", "Cambia una legge, poi premi Rimetti a posto!": "e-3cbaa896f3.mp3", "Ora rimetti a posto tu: tocca il bottone rosso.": "e-0d66fce23f.mp3", "Hai finito tutte le sfide! Ora prova quello che vuoi. Quando torni a casa, ricevi il badge!": "e-78f4b5a6a6.mp3", "È ancora giorno: rimetti Normale e aspetta la notte.": "e-4bb493c6eb.mp3", "Brr! Sono diventato un ghiacciolo!": "e-4566bbf0ac.mp3", "Ghiacciata! Non muovo neanche il naso!": "e-fa9b7a7dbc.mp3", "Riavvicina la Terra, che mi scongelo!": "e-61f1c3dd73.mp3", "Ehi, sono cotto! Sposta la Terra!": "e-e4328f0c35.mp3", "Gira gira, sembro un pollo arrosto!": "e-583c603d0a.mp3", "Mi sto rosolando, allontana la Terra!": "e-e0255a20fd.mp3", "Che bello, mi muovo di nuovo!": "e-77b95debc9.mp3", "Meno male, niente più girarrosto!": "e-f6547f768d.mp3", "Ciao! Sono Einstein.": "e-1ca7ed2886.mp3", "Il mondo ha delle leggi che nessuno cambia.": "e-491022c4a3.mp3", "La Terra gira: arrivano il giorno e la notte.": "e-786cbe5625.mp3", "Il Sole ci scalda mentre gli giriamo intorno.": "e-79ef6d8593.mp3", "E se fossi tu a cambiare le leggi?": "e-7e877491b8.mp3", "Togli la gravità e fai volare tutti!": "e-7f40c9f066.mp3", "Oppure allontani la Terra dal Sole.": "e-22347b1894.mp3", "Lo scoprirai in questa attività!": "e-a3cddf0a5e.mp3", "Pietà! Riavvicinaci al Sole, ci congeliamo!": "e-3165118296.mp3", "Ehi, il Sole piccolo scalda poco! Siamo ghiaccioli!": "e-b8a94bd2df.mp3", "Pietà! Ingrandisci il Sole, ci congeliamo!": "e-b06a30e257.mp3", "Ehi, il Sole brilla poco! Siamo ghiaccioli!": "e-68ffb69f0c.mp3", "Pietà! Fai brillare di più il Sole, ci congeliamo!": "e-e4620a4eb6.mp3", "Ehi, che notte lunga! Siamo ghiaccioli!": "e-591304392e.mp3", "Pietà! Fai girare la Terra, ci congeliamo!": "e-80caa57888.mp3", "Hai sbagliato.": "e-60d015aa16.mp3", "Pietà! Rimpicciolisci il Sole, stiamo cuocendo!": "e-c42439600e.mp3", "Sono un pollo arrosto! Il Sole è gigante!": "e-f56c2c5be7.mp3", "Pietà! Abbassa la luce del Sole, cuociamo!": "e-9e25ebb0bd.mp3", "Sono un pollo arrosto! Il Sole brilla troppo!": "e-3c4d9bc9ce.mp3", "Pietà! Fai girare la Terra, stiamo cuocendo!": "e-5ab17d7c28.mp3", "Sono un pollo arrosto! La Terra non gira!": "e-d30cb8cbe4.mp3"};
 let _au=null,_coda=[];
 let _mus=null;
 function musica(){ try{ if(!_mus){_mus=new Audio('suoni/musica-spazio.mp3');_mus.loop=true;_mus.volume=0.14;} if(S.voce){const p=_mus.play(); if(p&&p.catch)p.catch(()=>{});} else _mus.pause(); }catch(e){} }
@@ -558,7 +558,7 @@ function step(dt){
     if(d>=T.fineCorsaD-0.01){const s=T.fineCorsaD/d;S.p.x*=s;S.p.y*=s;d=T.fineCorsaD;S.v.x=S.v.y=0;}
     S.D=d; S.theta=Math.atan2(S.p.y,S.p.x);
   }else{
-    if(S.libero){S.libero=false;S.rientro=true;S.D=Math.hypot(S.p.x,S.p.y);S.theta=Math.atan2(S.p.y,S.p.x);}
+    if(S.libero){S.libero=false;S.rientro=true;S.D=Math.hypot(S.p.x,S.p.y);S.theta=Math.atan2(S.p.y,S.p.x);S.fase=Math.floor(S.fase)+frac(S.theta/(2*Math.PI));}
     const Dt=Math.max(T.minD,1/Math.sqrt(gS));
     S.D+=(Dt-S.D)*aiTau(S.rientro?T.tauRientro:T.tauD);
     if(S.rientro&&Math.abs(S.D-Dt)<0.04)S.rientro=false;
@@ -609,7 +609,7 @@ function step(dt){
   if(!(S.zona==='caldo'||S.zona==='caldissimo'))S.revCaldo=0;
   if(S.tempObiettivo>=33&&S.ghiaccio>0.3)S.dalGelo=true; else if(S.tempObiettivo<28)S.dalGelo=false;
   { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); if(S.dalGelo&&T0>=28)S.espC=Math.max(S.espC||0,3); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(Math.max(cl((T0-25)/11)*cl(S.espC/3),cl((T0-45)/20),S.dalGelo?cl((T0-6)/12):0)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
-  S.tFieno=S.deserto>0.75?(S.tFieno||0)+dt:0;   // secondi di vero deserto: la balla di fieno passa solo dopo
+  S.tFieno=S.deserto>0.75&&S.g>=0.03?(S.tFieno||0)+dt:0;   // secondi di vero deserto: la balla di fieno passa solo dopo
   fasiEstreme(dt);
   S.tSpiedo=(S.temp>=43.5&&S.g>=0.03)?(S.tSpiedo||0)+dt:0;
   if(!S.spiedoOn&&S.tSpiedo>=4)S.spiedoOn=true; else if(S.spiedoOn&&(S.temp<40||S.g<0.03))S.spiedoOn=false;
@@ -679,6 +679,7 @@ function fasiEstreme(dt){   // congelati (gelato) e girarrosto (arrosto): si con
 function bloccoGhiaccio(g,x,y,s,q,i){   // il blocco di ghiaccio intorno a un personaggio; q=1 intero, scendendo si scioglie
   const w=74*s*(1+0.25*(1-q)), h=118*s*(0.25+0.75*q);
   g.save(); g.translate(x,y); g.globalAlpha=Math.min(1,q*1.6);
+  if(S.g<0.03){ g.translate(0,-90*s); g.rotate(0.38*Math.sin(S.tAnim*0.7+i*2.1)); g.translate(0,90*s); }   // senza peso il blocco gira piano, a mezz'aria
   g.fillStyle='rgba(170,230,255,.42)'; g.strokeStyle='rgba(235,250,255,.95)'; g.lineWidth=Math.max(1.5,4*s); g.lineJoin='round';
   g.beginPath(); g.moveTo(-w*0.5,4*s); g.lineTo(-w*0.56,-h*0.7); g.lineTo(-w*0.3,-h); g.lineTo(w*0.22,-h*0.96); g.lineTo(w*0.55,-h*0.72); g.lineTo(w*0.5,4*s); g.closePath(); g.fill(); g.stroke();
   g.save(); g.globalAlpha=Math.min(1,q*1.6); g.shadowColor='rgba(20,70,120,.95)'; g.shadowBlur=Math.max(3,6*s); g.filter='grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.2) contrast(1.25)'; put(g,NOMIT[i]+'-gelo',0,0,s,60,190); g.restore();   // sono loro, fatti di ghiaccio
@@ -695,7 +696,7 @@ function fisicaTerrestri(dt){
     c.botto=Math.max(0,(c.botto||0)-dt*4);
     const prevX=c.x; c.x+=(xs[i]-c.x)*(1-Math.exp(-dt/1.2)); c.cam=Math.abs(c.x-prevX)/Math.max(dt,1e-6)>0.012?1:0;
     if(g<0.03){
-      const ty=0.17+0.04*Math.sin(S.tAnim*0.9+i*2);
+      const ty=(S.gelatoOn?0.27:0.17)+0.05*Math.sin(S.tAnim*0.9+i*2);
       c.vy+=((ty-c.y)*4-c.vy*1.6)*dt; c.y+=c.vy*dt;
     }else{
       c.vy-=a*dt; c.y+=c.vy*dt;
@@ -719,7 +720,7 @@ function fisicaTerrestri(dt){
   });
   const b=S.pallone;
   if(g<0.03){b.vy+=((0.55-b.y)*3-b.vy*1.5)*dt; b.y+=b.vy*dt;}
-  else{b.vy-=a*dt;b.y+=b.vy*dt;if(b.y<=0){b.y=0;b.vy=Math.abs(b.vy)>0.08?Math.abs(b.vy)*(g<0.6?0.92:0.5):0;}}
+  else{b.vy-=a*dt;b.y+=b.vy*dt;if(b.y<=0){b.y=0;b.vy=Math.abs(b.vy)>0.08?Math.abs(b.vy)*0.5:0;}}
 }
 
 // ---------- sfide ----------
@@ -871,7 +872,9 @@ function frecciaRimetti(){
   const b=document.getElementById('bRimetti'); let f=document.getElementById('frecciaRimetti');
   if(!f){f=document.createElement('div'); f.id='frecciaRimetti'; f.setAttribute('aria-hidden','true'); f.innerHTML='<svg viewBox="0 0 76 104" width="76" height="104"><path d="M38 4L72 46H52V98H24V46H4Z" fill="#ffd23c" stroke="#0c2f4c" stroke-width="6" stroke-linejoin="round"/></svg>'; document.body.appendChild(f);}
   const serve=b.classList.contains('guidata')||(S.guidaN===GUIDA.length-1&&!S.G[GUIDA.length-1]&&!tuttoNormale());
-  if(!serve||tuttoNormale()||S.introAttiva||document.getElementById('modale').style.display==='flex'){f.style.display='none';return;}
+  const nu=document.querySelector('#fumetto .nuvola');   // la scritta sotto la freccia si toglie finche' la freccia c'e'
+  if(!serve||tuttoNormale()||S.introAttiva||document.getElementById('modale').style.display==='flex'){f.style.display='none';nu.style.visibility='';return;}
+  nu.style.visibility='hidden';
   const r=b.getBoundingClientRect(); f.style.left=(r.left+r.width/2-38)+'px'; f.style.top=(r.bottom+6)+'px'; f.style.display='block';
 }
 function luceScelta(){
@@ -1054,7 +1057,7 @@ function suGround(W,H){const p=mis(W,H).piedi;return x=>p;}
 function disegnaTerrestre(g,c,cs,fx,fy,i){
   const z=c.mood, t=S.tAnim;
   const gelo=z==='gelo', freddo=z==='freddo', caldo=z==='caldo', cald2=z==='caldissimo';
-  const fluttua=S.g<0.03, spiral=S.rotEff>3, sonno=S.luzVis<0.28&&!spiral&&!gelo;
+  const fluttua=S.g<0.03, spiral=false, sonno=S.luzVis<0.28&&!spiral&&!gelo;
   const parlaOra=S.fumetto&&S.fumetto.chi===i&&S.fumetto.modo==='fumetto';
   const tremito=(gelo||freddo)&&!RID?Math.sin(t*34+i)*cs*3*(gelo?1.4:0.7):0;
   let m='normale';
@@ -1062,10 +1065,10 @@ function disegnaTerrestre(g,c,cs,fx,fy,i){
   else if(cald2)m='caldissimo'; else if(caldo)m='caldo'; else if(freddo)m='freddo';
   const bob=c.cam&&!fluttua?Math.abs(Math.sin(t*10+i))*cs*4:0;
   const sh=1-Math.min(0.5,c.y*1.4);
-  put(g,'ombra',fx,fy+2,cs*130*sh/100,50,10);
+  put(g,'ombra',fx,fy+2+(fluttua?c.y*dims.ph:0),cs*130*sh/100,50,10);
   // il corpo si muove come un corpo vero: respira, sposta il peso, si schiaccia, barcolla, galleggia
   let sx=1, sy=1, piega=0, dx=tremito, dy=-bob;
-  if(S.gelato>0.5){ m='gelo'; dx=0; dy=0; }
+  if(S.gelato>0.5){ m='gelo'; dx=0; dy=0; if(fluttua)piega=0.38*Math.sin(t*0.7+i*2.1); }
   else if(!RID){
     sy+=0.022*Math.sin(t*2.2+i*1.7); piega=0.03*Math.sin(t*1.3+i*2);
     if(parlaOra)sy+=0.025*Math.sin(t*14);
@@ -1077,7 +1080,6 @@ function disegnaTerrestre(g,c,cs,fx,fy,i){
       sy-=c.botto*0.2; sx+=c.botto*0.14;                        // atterraggio
       if(caldo||cald2){ sy+=0.028*Math.sin(t*7+i)-0.03; piega+=(cald2?0.12:0.06)*Math.sin(t*1.1+i*2.4); }   // affanno e gambe molli
       if(gelo||freddo){ sy-=gelo?0.08:0.04; dx+=(1-i)*cs*(gelo?16:8); piega+=(1-i)*0.07; }   // si stringono l'uno all'altro
-      if(S.leggi.gravitaSole>1){ piega+=-0.17-0.05*Math.sin(t*9+i*1.9); dx+=Math.sin(t*13+i)*cs*2.5; }   // la Terra corre: si puntano contro lo strappo
     }
   }
   const rs=S.arrosto||0;   // si rosolano (cartone 2D, senza spiedo): scottano i piedi, saltellano, diventano dorati e fumano
@@ -1086,7 +1088,7 @@ function disegnaTerrestre(g,c,cs,fx,fy,i){
   g.save(); g.translate(fx+dx,fy+dy);
   if(fluttua){g.translate(0,-mezzo);g.rotate(piega);g.translate(0,mezzo);} else g.rotate(piega);
   g.scale(sx,sy);
-  g.save();g.shadowColor='rgba(30,20,10,.7)';g.shadowBlur=Math.max(3,cs*5);
+  g.save();g.shadowColor=fluttua?'rgba(255,255,255,.95)':'rgba(30,20,10,.7)';g.shadowBlur=Math.max(3,cs*(fluttua?11:5));
   if(rs>0)g.filter=`sepia(${0.7*rs}) saturate(${1+1.8*rs}) hue-rotate(${-26*rs}deg) brightness(${1-0.22*rs})`;
   put(g,NOMIT[i]+'-'+m,0,0,cs*KPERS[i],60,190);g.restore();
   g.restore();
@@ -1141,7 +1143,7 @@ function rosolatura(g,c,cs,x,y,i,q){   // fumo dalla testa e sfrigolio sotto i p
 // il girarrosto da cartone (utente 23/12/2026: «oltre una certa temperatura… una specie di girarrosto che fumavano»): girano, si dorano, fumano; non si fanno male
 const TELE_ARR=document.createElement('canvas');
 function girarrosto(g,W,H,cs,piedi){
-  const t=RID?0:S.tAnim, k=Math.min(W*0.77/600,H*0.62/190), ys=Math.min(piedi,H-30)-92*k, md=W*0.47, x0=md-274*k, x1=md+274*k, base=ys+112*k;
+  const t=RID?0:S.tAnim, k=Math.min(W*0.77/600,H*0.62/190), ys=Math.min(piedi,H-30)-92*k-(S.g<0.6&&S.g>=0.03?Math.abs(Math.sin(t*1.5))*H*0.22:0), md=W*0.47, x0=md-274*k, x1=md+274*k, base=ys+112*k;
   g.save(); g.lineCap='round'; g.lineJoin='round';
   const linea=(col,sp,pts)=>{g.strokeStyle=col; g.lineWidth=sp*k; g.beginPath(); pts.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke();};
   const fiamma=(fx,fy,h)=>{ for(const [col,q] of [['#e8420c',1],['#ff9a1f',0.68],['#ffe34d',0.36]]){ g.fillStyle=col; g.beginPath(); g.moveTo(fx-h*0.36*q,fy); g.quadraticCurveTo(fx-h*0.34*q,fy-h*0.6*q,fx+Math.sin(t*9+fx)*h*0.14,fy-h*q*1.1); g.quadraticCurveTo(fx+h*0.36*q,fy-h*0.55*q,fx+h*0.36*q,fy); g.fill(); } };
@@ -1186,17 +1188,23 @@ function conseguenzeAsse(g,W,H,cs,piedi,dietro){
         g.beginPath(); g.moveTo(x,piedi); g.quadraticCurveTo(x,piedi-h,x+piega,piedi-h*(1-0.7*q)); g.stroke();
         g.fillStyle=g.strokeStyle; g.beginPath(); g.ellipse(x+piega,piedi-h*(1-0.7*q),11*u,24*u*(1-0.5*q),piega/90,0,7); g.fill(); }
     }else{
-      const L=W*0.38*q, hg=H*0.74*q;
+      const L=W*0.29*q, hg=H*0.74*q;
       if(L>2){ g.globalAlpha=S.H>1.2?1-secco():1; g.fillStyle='rgba(205,240,255,.96)'; g.strokeStyle='#fff'; g.lineWidth=Math.max(2,4*u);   // muro di ghiaccio che avanza
-        g.beginPath(); g.moveTo(0,H); g.lineTo(0,piedi-hg); g.lineTo(L*0.3,piedi-hg*0.72); g.lineTo(L*0.45,piedi-hg*0.95); g.lineTo(L*0.72,piedi-hg*0.5); g.lineTo(L,piedi+6*u); g.lineTo(L*1.1,H); g.closePath(); g.fill(); g.stroke(); g.globalAlpha=1;
+        g.beginPath(); g.moveTo(0,H); g.lineTo(0,piedi-hg); g.lineTo(L*0.3,piedi-hg*0.72); g.lineTo(L*0.45,piedi-hg*0.95); g.lineTo(L*0.72,piedi-hg*0.5); g.lineTo(L,piedi+6*u); g.lineTo(L*1.1,H); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle='#f4fcff'; g.strokeStyle='#3f86b8';   // punte di ghiaccio vere
+        for(let n=0;n<5;n++){ const x=L*(0.1+n*0.2), h=hg*(0.5-n*0.06), base=piedi+30*u+(n%2)*18*u; g.beginPath(); g.moveTo(x-17*u,base); g.lineTo(x-3*u,base-h); g.lineTo(x+5*u,base-h*0.55); g.lineTo(x+13*u,base-h*0.8); g.lineTo(x+20*u,base); g.closePath(); g.fill(); g.stroke(); }
+        g.globalAlpha=1;
         g.fillStyle='rgba(232,168,70,.96)'; g.strokeStyle='#8a4b1c';   // deserto che avanza dall'altra parte
         g.beginPath(); g.moveTo(W,H); g.lineTo(W,piedi-hg*0.5); g.quadraticCurveTo(W-L*0.5,piedi-hg*0.75,W-L,piedi+4*u); g.lineTo(W-L*1.1,H); g.closePath(); g.fill(); g.stroke();
+        for(const [fx,al] of [[0.3,1],[0.68,0.7]]){ const cx=W-L*fx, base=piedi+20*u, h=150*u*q*al, spesso=Math.max(6,22*u);   // cactus
+          for(const [c,w] of [['#1f4f22',spesso+Math.max(3,7*u)],['#4f9f45',spesso]]){ g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.moveTo(cx,base); g.lineTo(cx,base-h); g.moveTo(cx,base-h*0.45); g.lineTo(cx-h*0.26,base-h*0.45); g.lineTo(cx-h*0.26,base-h*0.72); g.moveTo(cx,base-h*0.6); g.lineTo(cx+h*0.24,base-h*0.6); g.lineTo(cx+h*0.24,base-h*0.84); g.stroke(); } }
+        g.strokeStyle='#8a4b1c'; g.lineWidth=Math.max(2,4*u);
         for(let n=0;n<5;n++){ const cx=W-L*(0.15+n*0.17); g.beginPath(); g.moveTo(cx,piedi+12*u); g.lineTo(cx+9*u,piedi+28*u); g.lineTo(cx-4*u,piedi+42*u); g.stroke(); } }
       if(q>0.5){ const bx=W*0.5, by=H-20*u, k=u*1.3;   // il cesto del raccolto resta vuoto
         g.fillStyle='#a8702f'; g.strokeStyle='#5c3a14'; g.lineWidth=Math.max(2,4*u); g.beginPath(); g.moveTo(bx-46*k,by-30*k); g.lineTo(bx+46*k,by-30*k); g.lineTo(bx+32*k,by+8*k); g.lineTo(bx-32*k,by+8*k); g.closePath(); g.fill(); g.stroke();
         g.fillStyle='#3b2410'; g.beginPath(); g.ellipse(bx,by-30*k,46*k,9*k,0,0,7); g.fill(); g.stroke(); }
     }
-  }else if(!dietro&&!(S.H>1.2&&secco()>0)){   // asse molto inclinato: ogni anno si passa da un'estate di fuoco e alluvioni a un inverno che seppellisce tutto
+  }else if(!dietro&&S.g>=0.03&&!(S.H>1.2&&secco()>0)){   // asse molto inclinato: ogni anno si passa da un'estate di fuoco e alluvioni a un inverno che seppellisce tutto
     const e=S.temp>=24?Math.min(1,(S.temp-24)/14+0.25):S.temp<=12?-Math.min(1,(12-S.temp)/14+0.25):0, liv=piedi+10*u-125*u*q*Math.min(1,Math.abs(e)*1.6);
     if(e===0){}   // gradi di mezzo: né alluvione né bufera
     else if(e>0){   // estate: il ghiaccio dei poli si scioglie, l'acqua sale; l'albero va a fuoco
@@ -1205,6 +1213,7 @@ function conseguenzeAsse(g,W,H,cs,piedi,dietro){
       g.fillStyle='rgba(40,120,200,.78)'; g.strokeStyle='#eaf8ff'; g.lineWidth=Math.max(2,4*u);
       g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W+20;x+=20)g.lineTo(x,liv+Math.sin(x*0.035+t*3)*9*u); g.lineTo(W,H); g.closePath(); g.fill(); g.stroke();
     }else{     // inverno: bufera e neve che sale fino alla pancia
+      const gr=g.createLinearGradient(0,0,0,H*0.7); gr.addColorStop(0,`rgba(8,10,45,${0.92*q})`); gr.addColorStop(1,`rgba(8,10,45,${0.25*q})`); g.fillStyle=gr; g.fillRect(0,0,W,H*0.7);   // inverno lungo: notte
       g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=Math.max(1.5,3*u);
       for(let n=0;n<70*q;n++){ const x=((n*97+t*520)%(W*1.2))-W*0.1, y=(n*53+t*210)%H; g.beginPath(); g.moveTo(x,y); g.lineTo(x+30*u,y+11*u); g.stroke(); }
       g.fillStyle='rgba(244,250,255,.97)'; g.strokeStyle='#bcd8ee'; g.lineWidth=Math.max(2,4*u);
@@ -1218,16 +1227,10 @@ function conseguenzeForti(g,W,H,u,piedi){
   const L=S.leggi, t=RID?0:S.tAnim, q=clamp((S.t-(S.cambioT||0))/10,0,1);
   const solare=L.gravitaSole!==1||L.grandezzaSole!==1||L.potenzaSole!==1||L.rotazione!==1;
   g.save(); g.lineCap='round'; g.lineJoin='round';
-  if(solare&&S.temp>30){   // Sole enorme, l'albero e il prato a fuoco, la terra si spacca
-    const sx=W*0.52, sy=H*0.13, r=(46+44*q+5*Math.sin(t*4))*u;
-    g.save(); g.globalAlpha=smooth(clamp((S.luzVis-0.15)/0.35,0,1));   // di notte il Sole non c'è
-    g.strokeStyle='rgba(255,190,40,.85)'; g.lineWidth=Math.max(3,9*u);
-    for(let n=0;n<12;n++){ const a=n*Math.PI/6+t*0.4; g.beginPath(); g.moveTo(sx+Math.cos(a)*r*1.18,sy+Math.sin(a)*r*1.18); g.lineTo(sx+Math.cos(a)*r*1.6,sy+Math.sin(a)*r*1.6); g.stroke(); }
-    g.fillStyle='#ffcf2e'; g.strokeStyle='#ff7a1a'; g.lineWidth=Math.max(3,7*u); g.beginPath(); g.arc(sx,sy,r,0,7); g.fill(); g.stroke();
-    g.restore();
+  if(solare&&S.temp>30){   // gran caldo: fuoco e terra spaccata (il Sole di ogni legge lo disegna effettoProprio)
     const fiamma=(fx,fy,h)=>{ for(const [c,k] of [['#ff6a13',1],['#ffc531',0.55]]){ g.fillStyle=c; g.beginPath(); g.moveTo(fx-h*0.34*k,fy); g.quadraticCurveTo(fx-h*0.3*k,fy-h*0.6*k,fx+Math.sin(t*9+fx)*h*0.12,fy-h*k*1.15); g.quadraticCurveTo(fx+h*0.32*k,fy-h*0.55*k,fx+h*0.34*k,fy); g.fill(); } };
-    for(let n=0;n<(secco()<1?5:0);n++)fiamma(W*0.74+(n-2)*26*u, H*0.6+(n%2)*26*u, (70+14*Math.sin(t*8+n))*u*q);
-    for(let n=0;n<8;n++)fiamma(W*(0.05+n*0.13), H-4, (44+12*Math.sin(t*10+n*2))*u*q);
+    for(let n=0;n<(secco()<1&&S.g>=0.03?5:0);n++)fiamma(W*0.74+(n-2)*26*u, H*0.6+(n%2)*26*u, (70+14*Math.sin(t*8+n))*u*q);
+    for(let n=0;n<(S.g>=0.03?8:0);n++)fiamma(W*(0.05+n*0.13), H-4, (44+12*Math.sin(t*10+n*2))*u*q);
     g.strokeStyle='#3b1d0c'; g.lineWidth=Math.max(2,5*u);
     for(let n=0;n<7;n++){ const x=W*(0.08+n*0.14), y=piedi+14*u; g.beginPath(); g.moveTo(x,y); g.lineTo(x+18*u*q,y+16*u); g.lineTo(x-4*u,y+34*u*q); g.lineTo(x+20*u*q,y+54*u*q); g.stroke(); }
   }
@@ -1236,19 +1239,91 @@ function conseguenzeForti(g,W,H,u,piedi){
     g.fillStyle='rgba(244,250,255,.96)'; g.strokeStyle='#bcd8ee'; g.lineWidth=Math.max(2,4*u);
     g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W+40;x+=40)g.lineTo(x,piedi+14*u-alt*(0.65+0.35*Math.abs(Math.sin(x*0.017)))); g.lineTo(W,H); g.closePath(); g.fill(); g.stroke();
     g.fillStyle='rgba(205,240,255,.92)'; g.strokeStyle='#fff';
-    for(let n=0;n<16;n++){ const x=W*(n+0.5)/16, h=(26+((n*37)%50))*u*q*1.6; g.beginPath(); g.moveTo(x-11*u,0); g.lineTo(x+11*u,0); g.lineTo(x,h); g.closePath(); g.fill(); g.stroke(); }
+    for(let n=0;n<(S.g>=0.03?16:0);n++){ const x=W*(n+0.5)/16, h=(26+((n*37)%50))*u*q*1.6; g.beginPath(); g.moveTo(x-11*u,0); g.lineTo(x+11*u,0); g.lineTo(x,h); g.closePath(); g.fill(); g.stroke(); }
   }
-  if(S.rotEff>3){   // la Terra gira a razzo: un tornado attraversa la scena e porta via tutto
-    const cx=W*(0.5+0.36*Math.sin(t*0.7));
-    g.strokeStyle='rgba(225,235,245,.9)';
-    for(let n=0;n<16;n++){ const f=n/15, y=piedi+18*u-f*H*0.72, rx=(14+f*105)*u*(0.6+0.4*q); g.lineWidth=Math.max(3,(5+6*f)*u); g.beginPath(); g.ellipse(cx+Math.sin(t*7+n*0.7)*14*u,y,rx,rx*0.22,0,t*9+n,t*9+n+4.8); g.stroke(); }
-    for(let n=0;n<14;n++){ const a=t*5+n*0.9, f=(n%7)/7; g.fillStyle=['#4f9a3a','#8a5a32','#c9962f'][n%3]; g.save(); g.translate(cx+Math.cos(a)*(40+f*100)*u, piedi-f*H*0.65+Math.sin(a)*18*u); g.rotate(a*2); g.fillRect(-11*u,-6*u,22*u,12*u); g.restore(); }
+  if(S.rotEff>3&&S.g>=0.03){   // uragano: la Terra gira più in fretta, i temporali diventano enormi spirali
+    const cx=W*(0.5+0.12*Math.sin(t*0.3)), cy=H*0.2, R=W*0.34*(0.5+0.5*q);
+    g.fillStyle=`rgba(40,52,82,${0.45*q})`; g.fillRect(0,0,W,H);
+    for(let n=0;n<4;n++){ g.strokeStyle=n%2?'rgba(225,232,245,.95)':'rgba(150,163,190,.95)'; g.lineWidth=Math.max(5,16*u);
+      g.beginPath(); for(let k=0;k<=40;k++){ const f=k/40, an=n*Math.PI/2+f*5+t*3, rr=R*(0.1+f); g.lineTo(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr*0.45); } g.stroke(); }
+    g.fillStyle='#22304f'; g.beginPath(); g.ellipse(cx,cy,R*0.09,R*0.05,0,0,7); g.fill();
+    g.strokeStyle='rgba(190,220,255,.85)'; g.lineWidth=Math.max(1.5,3*u);
+    for(let n=0;n<90;n++){ const x=((n*97+t*640)%(W*1.4))-W*0.2, y=(n*53+t*330)%H; g.beginPath(); g.moveTo(x,y); g.lineTo(x+34*u,y+17*u); g.stroke(); }
   }
-  if(S.g<0.6){   // senza peso: sassi, zolle e bolle d'acqua si staccano da terra
-    const forza=S.g<0.03?1:0.5;
+  if(L.inclinazione>30&&S.temp<=12&&S.g>=0.03){   // asse molto inclinato, inverno: muri di neve piu alti delle persone ai due lati
+    const qa=clamp((S.t-S.asseT)/15,0,1); g.fillStyle='#dcefff'; g.strokeStyle='#1f5f90'; g.lineWidth=Math.max(3,9*u);
+    for(const lato of [0,1]){ const X=x=>lato?W-x:x; g.beginPath(); g.moveTo(X(0),H); g.lineTo(X(0),H*(1-0.76*qa)); g.quadraticCurveTo(X(W*0.14),H*(1-0.84*qa),X(W*0.16),H*(1-0.52*qa)); g.quadraticCurveTo(X(W*0.26),H*(1-0.48*qa),X(W*0.28),H); g.closePath(); g.fill(); g.stroke(); }
+  }
+  if(S.g<0.03){   // senza peso: sassi, zolle e bolle d'acqua si staccano da terra
+    const forza=1;
     for(let n=0;n<14*forza;n++){ const f=(t*0.07*(1+n%3*0.4)+n*0.173)%1, x=W*((n*0.137+0.06)%1), y=piedi+20*u-f*H*0.85*q*forza, r=(10+(n%4)*6)*u;
       if(n%3===2){ g.fillStyle='rgba(120,200,255,.9)'; g.strokeStyle='#fff'; g.lineWidth=Math.max(1,2.5*u); g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke(); }
       else{ g.fillStyle=n%3?'#8a6440':'#9aa3ad'; g.strokeStyle='#4a3522'; g.lineWidth=Math.max(1,2.5*u); g.beginPath(); for(let a=0;a<6;a++){ const an=a+t*0.6+n, rr=r*(a%2?0.75:1.15); g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr); } g.closePath(); g.fill(); g.stroke(); } }
+  }
+  g.restore();
+}
+function effettoProprio(g,W,H,u,piedi){   // ogni legge ha il suo segno, e due leggi mostrano tutti e due i segni
+  const L=S.leggi, t=RID?0:S.tAnim, q=clamp((S.t-(S.cambioT||0))/6,0,1), giorno=smooth(clamp((S.luzVis-0.15)/0.35,0,1));
+  const G=L.grandezzaSole, P=L.potenzaSole, sx=W*0.52, sy=H*0.13;
+  const disco=(r,dentro,bordo)=>{ g.fillStyle=dentro; g.strokeStyle=bordo; g.lineWidth=Math.max(2,6*u); g.beginPath(); g.arc(sx,sy,r,0,7); g.fill(); g.stroke(); };
+  g.save(); g.lineCap='round'; g.lineJoin='round';
+  if(L.gravitaSole!==0&&(G!==1||P!==1)){
+    g.globalAlpha=Math.max(giorno,0.45);
+    const r=(G>1?52+(S.g<0.03?60:128)*q:G<1?44-30*q:52)*u;
+    if(P>1){   // fortissimo: bianco-azzurro, raggi lunghissimi che abbagliano
+      g.strokeStyle='rgba(225,245,255,.95)';
+      for(let n=0;n<8;n++){ const an=n*Math.PI/4+t*0.15, l=(n%2?3.2:6.5)*r*q; g.lineWidth=Math.max(3,(n%2?7:14)*u); g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+Math.cos(an)*l,sy+Math.sin(an)*l); g.stroke(); }
+      disco(r,'#ffffff','#8fd4ff');
+      g.fillStyle=`rgba(255,255,255,${0.24*q})`; g.fillRect(0,0,W,H);   // luce che abbaglia tutto
+      for(let n=0;n<11;n++){ const f=(t*0.2+n*0.091)%1, x=W*(0.03+n*0.094), y=H*(1.02-f*0.62), rr=(20+44*f)*u;   // il mare bolle: nuvole di vapore che salgono
+        g.fillStyle=`rgba(255,255,255,${0.92*q*(1-f)})`; for(const [a,b,c] of [[0,0,1],[-.8,.25,.7],[.8,.2,.75]]){ g.beginPath(); g.arc(x+a*rr,y+b*rr,c*rr,0,7); g.fill(); } }
+    }else if(P<1){   // debole: disco rosso cupo, luce arancione
+      g.fillStyle=`rgba(175,45,5,${0.36*q})`; g.fillRect(0,0,W,H);   // tutto arancione cupo, anche la terra
+      g.fillStyle=`rgba(45,15,30,${0.4*q})`; for(const c of S.terr){ g.beginPath(); g.moveTo(c.x*W-26*u,piedi); g.lineTo(c.x*W+26*u,piedi); g.lineTo(c.x*W+190*u,H); g.lineTo(c.x*W+110*u,H); g.closePath(); g.fill(); }   // ombre lunghissime
+      disco(r,'#c2451b','#6e1f0c');
+      g.fillStyle='#7a2410'; for(const [a,b,c] of [[-.35,-.2,.2],[.3,.1,.26],[-.1,.45,.15]]){ g.beginPath(); g.arc(sx+a*r,sy+b*r,c*r,0,7); g.fill(); }
+    }else if(G>1){   // gigante: un Sole che riempie il cielo
+      g.fillStyle=`rgba(255,90,0,${0.2*q})`; g.fillRect(0,0,W,H);
+      g.globalAlpha=0.88; disco(r,'#ffb21f','#ff6a13');
+      g.fillStyle='#ff8a12'; for(const [a,b,c] of [[-.45,-.1,.16],[.35,.25,.2],[.1,-.45,.12],[-.1,.5,.1]]){ g.beginPath(); g.arc(sx+a*r,sy+b*r,c*r,0,7); g.fill(); }
+      g.strokeStyle='#ff6a13'; g.lineWidth=Math.max(4,13*u); for(let n=0;n<7;n++){ const an=0.25+n*0.42, h=r*(1.2+0.14*Math.sin(t*4+n*2)); g.beginPath(); g.moveTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r); g.quadraticCurveTo(sx+Math.cos(an+0.14)*h*1.08,sy+Math.sin(an+0.14)*h*1.08,sx+Math.cos(an+0.05)*h,sy+Math.sin(an+0.05)*h); g.stroke(); }
+    }else{   // piccolo: un puntino lontano, cielo scuro e freddo
+      const gr=g.createLinearGradient(0,0,0,H*0.66); gr.addColorStop(0,`rgba(10,18,55,${0.9*q})`); gr.addColorStop(1,'rgba(10,18,55,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.66);
+      g.fillStyle=`rgba(255,255,255,${q})`; for(let n=0;n<30;n++){ g.beginPath(); g.arc(((n*61.3)%101)/101*W,((n*29.7)%97)/97*H*0.34,(1.5+n%3)*u*1.3,0,7); g.fill(); }
+      disco(r,'#ffe27a','#d9a81f');
+    }
+    g.globalAlpha=1;
+  }
+  if(L.rotazione===0){   // Terra ferma: il confine tra il lato sempre al Sole e il lato sempre al buio
+    const su=W*0.57, giu=W*0.47, aria=S.g>=0.03;
+    const meta=(dx,colore)=>{ g.fillStyle=colore; g.beginPath(); g.moveTo(su,0); g.lineTo(dx,0); g.lineTo(dx,H); g.lineTo(giu,H); g.closePath(); g.fill(); };
+    meta(0,S.H<0.8?`rgba(255,196,90,${0.44*q})`:`rgba(255,110,0,${0.3*q})`); meta(W,`rgba(3,7,36,${(S.H<0.8?0.78:0.66)*q})`);
+    g.fillStyle=`rgba(255,255,255,${q})`; for(let n=0;n<22;n++){ g.beginPath(); g.arc(W*0.6+((n*41.7)%100)/100*W*0.38,((n*23.9)%97)/97*H*0.36,(1.5+n%3)*u*1.4,0,7); g.fill(); }
+    if(aria&&S.H>=0.8)for(let n=0;n<7;n++){ const fx=W*(0.02+n*0.066), h=(70+22*Math.sin(t*9+n*2))*u*q;   // fuoco dal lato del Sole
+      for(const [c,k] of [['#ff6a13',1],['#ffc531',0.55]]){ g.fillStyle=c; g.beginPath(); g.moveTo(fx-h*0.3*k,H); g.quadraticCurveTo(fx-h*0.3*k,H-h*0.6*k,fx+Math.sin(t*8+n)*h*0.1,H-h*k*1.2); g.quadraticCurveTo(fx+h*0.3*k,H-h*0.5*k,fx+h*0.3*k,H); g.fill(); } }
+    if(S.H<=1.2){ g.fillStyle='rgba(215,242,255,.97)'; g.strokeStyle='#5fa8d0'; g.lineWidth=Math.max(1.5,3*u);   // ghiaccio dal lato del buio
+      for(let n=0;n<8;n++){ const x=W*(0.53+n*0.064), h=(55+((n*37)%50))*u*q*1.3; g.beginPath(); g.moveTo(x-20*u,H); g.lineTo(x,H-h); g.lineTo(x+22*u,H); g.closePath(); g.fill(); g.stroke(); } }
+    g.strokeStyle=`rgba(255,240,170,${q})`; g.lineWidth=Math.max(4,11*u); g.beginPath(); g.moveTo(su,0); g.lineTo(giu,H); g.stroke();
+  }
+  if(L.gravitaSole>1){   // il Sole tira di più: l'anno corre, volano le pagine del calendario e le candeline
+    for(let n=0;n<14*q;n++){ const f=(t*0.45+n*0.0714)%1, x=W*(1.1-f*1.3), y=H*(0.12+((n*37)%60)/100)+Math.sin(t*6+n)*14*u;
+      g.save(); g.translate(x,y); g.rotate(Math.sin(t*5+n)*0.7); g.fillStyle='#fffdf5'; g.strokeStyle='#4c3815'; g.lineWidth=Math.max(1.5,3*u);
+      g.fillRect(-24*u,-28*u,48*u,56*u); g.strokeRect(-24*u,-28*u,48*u,56*u); g.fillStyle='#d8432f'; g.fillRect(-24*u,-28*u,48*u,15*u);
+      g.fillStyle='#4c3815'; g.textAlign='center'; g.font=`800 ${Math.max(10,28*u)}px system-ui,sans-serif`; g.fillText(IMP.mesi[(n+Math.floor(t*3))%12].slice(0,3),0,15*u); g.restore(); }
+  }
+  if(L.rotazione>1){   // Terra veloce: Sole e stelle corrono e lasciano scie curve nel cielo
+    for(let n=0;n<7;n++){ const a=Math.PI*(1+((t*0.55+n/7)%1)), R=W*(0.3+(n%3)*0.11), cx=W*0.5, cy=H*0.62, ry=R*0.95;
+      for(let k=0;k<10;k++){ g.strokeStyle=`rgba(255,${235-k*6},${120+n*15},${(1-k/10)*q})`; g.lineWidth=Math.max(2,(9-k*0.7)*u*(S.g<0.03?2.4:1));
+        g.beginPath(); g.ellipse(cx,cy,R,ry*0.62,0,a-(k+1)*0.045,a-k*0.045); g.stroke(); }
+      g.fillStyle=`rgba(255,250,200,${q})`; g.beginPath(); g.arc(cx+Math.cos(a)*R,cy+Math.sin(a)*ry*0.62,7*u,0,7); g.fill(); }
+  }
+  if(L.gravitaTerra>0&&L.gravitaTerra<1){   // peso leggero: onde altissime e gocce enormi che ricadono piano
+    for(let n=0;n<9;n++){ const f=(t*0.16+n*0.11)%1, x=W*(0.04+n*0.11), y=piedi+10*u-Math.sin(f*Math.PI)*H*0.5*q, r=(20+(n%3)*9)*u;
+      const neve=S.temp<0, sabbia=!neve&&S.temp>33;
+      g.fillStyle=neve?'#f6fbff':sabbia?'rgba(222,170,90,.9)':'rgba(100,190,255,.92)'; g.strokeStyle=neve?'#9cc3e0':sabbia?'#8a5a26':'#fff'; g.lineWidth=Math.max(1.5,4*u);
+      if(neve||sabbia){ const R=r*1.15; for(const [a,b,c] of [[-.85,.2,.7],[.85,.15,.75],[0,-.25,1]]){ g.beginPath(); g.arc(x+a*R,y+b*R,c*R,0,7); g.fill(); g.stroke(); }
+        for(let k=1;k<4;k++){ g.beginPath(); g.arc(x+Math.sin(k*2+n)*R*0.4,y+R+k*R*0.55,R*(0.4-k*0.08),0,7); g.fill(); } continue; }   // la scia che ricade piano
+      g.beginPath(); g.arc(x,y,r,0,Math.PI); g.quadraticCurveTo(x-r*0.8,y-r*0.9,x,y-r*1.9); g.quadraticCurveTo(x+r*0.8,y-r*0.9,x+r,y); g.fill(); g.stroke(); }
   }
   g.restore();
 }
@@ -1269,7 +1344,9 @@ function disegnaPP(){
   const al=clamp(1-Math.abs(S.luzVis-0.4)/0.35,0,1)*0.55*(1-forte);
   if(al>0.01){const gr=g.createLinearGradient(0,H*0.2,0,H*0.8);gr.addColorStop(0,'rgba(246,142,92,0)');gr.addColorStop(1,`rgba(246,142,92,${al})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
   velo([14,20,62],[46,56,116],(1-l)*0.93);
-  const noch=clamp((0.3-S.luzVis)/0.25,0,1);
+  const senzaSole=S.leggi.gravitaSole===0?clamp((S.D-1.15)/1.2,0,1):0;   // lontani dal Sole: cielo nero con le stelle anche di giorno
+  velo([2,3,14],[14,20,48],senzaSole*0.96);
+  const noch=Math.max(senzaSole,clamp((0.3-S.luzVis)/0.25,0,1));
   if(noch>0.01)STELLE.forEach(s=>{g.globalAlpha=noch*(0.5+0.5*Math.sin(S.tAnim*0.8+s.f));g.fillStyle='#fff8dc';g.beginPath();g.arc(s.x*W,s.y*H*0.5,s.r,0,7);g.fill();});
   g.globalAlpha=1;
   // sole
@@ -1291,9 +1368,9 @@ function disegnaPP(){
   put(g,'colline-medie',X(0),Y(330),2*Sc,0,0);
   put(g,'colline-vicine',X(0),Y(420),2*Sc,0,0);
   g.filter='none';
-  g.fillStyle='rgba(236,240,246,0.3)';g.fillRect(0,0,W,H);
+  g.fillStyle=`rgba(236,240,246,${0.3*(1-senzaSole)})`;g.fillRect(0,0,W,H);
   // mare a sinistra (con bordo sfumato)
-  g.globalAlpha=Math.max(0,1-3*S.deserto);   // nel deserto l'acqua è evaporata: niente mare né barca
+  g.globalAlpha=Math.max(0,1-3*S.deserto)*(S.aria===undefined?1:S.aria);   // nel deserto o senza aria l'acqua è evaporata: niente mare né barca
   g.drawImage(strato('mare',W,H,x=>{
     const ks=(1000/300)*Sc*0.55, tw=300*ks, th=120*ks, tx0=0.2*W-0.52*tw, yTop=Y(422)-0.5*th, n=Math.ceil((Y(585)-Y(422))/(0.5*th));
     for(let r=0;r<n;r++)for(let c=-2;c<=4;c++){const px=tx0+c*tw; if(px+tw<0||px>W*0.5)continue; put2(x,(r===0&&c===0)?'mare-barchetta':'mare-acqua',px,yTop+r*0.5*th,ks,0,0);}
@@ -1359,8 +1436,6 @@ function disegnaPP(){
     if(notte>0.02){g.fillStyle=`rgba(15,25,70,${notte*0.35})`;g.fillRect(0,eG,W,H-eG);}
     g.restore();
     if(pr>0.02){g.fillStyle=`rgba(110,160,220,${0.22*pr})`;g.fillRect(0,0,W,H);}
-    const au=notte*Math.max(0,Math.min(1,(-6-S.temp)/14));
-    if(au>0.03){ g.save(); ['rgba(90,255,170,','rgba(150,110,255,'].forEach((col,j)=>{ const y0=Y(60+j*55); g.beginPath(); for(let xx=0;xx<=W;xx+=W/40){const y2=y0+Math.sin(xx*0.006+S.tAnim*0.6+j*2)*28*Sc; xx===0?g.moveTo(xx,y2):g.lineTo(xx,y2);} for(let xx=W;xx>=0;xx-=W/40)g.lineTo(xx,y0+90*Sc+Math.sin(xx*0.01+S.tAnim*0.4)*10*Sc); g.closePath(); g.fillStyle=col+(0.3*au)+')'; g.fill(); }); g.restore(); }
   }
   // stagioni: tinta e foglie / neve
   const tipoSt=S.leggi.inclinazione<5?'estate':nomeStagione();
@@ -1379,7 +1454,10 @@ function disegnaPP(){
   // albero
   disegnaAlbero(g,W,H,M);
   if(S.pupazzo>0.02)put(g,'pupazzo-neve',W*0.43,Y(790),1.45*Sc*S.pupazzo,50,154);
-  if(S.tempesta>0.02){ g.save(); const nn=Math.round(160*S.tempesta); g.strokeStyle=`rgba(255,255,255,${0.35+0.4*S.tempesta})`; g.lineWidth=Math.max(1.5,2.2*Sc); g.lineCap='round'; for(let i=0;i<nn;i++){ const vy=(150+(i%7)*45)*Sc, y=((i*57.3)+S.tAnim*vy)%H, x=(((i*131.7)%W)-y*0.35+S.tAnim*(40+(i%5)*10)*Sc*S.tempesta+W*2)%W; g.beginPath(); g.moveTo(x,y); g.lineTo(x-9*Sc*S.tempesta,y+16*Sc); g.stroke(); } g.restore(); }
+  if(S.tempesta>0.02&&S.g>=0.03){ g.save(); const nn=Math.round(160*S.tempesta); g.strokeStyle=`rgba(255,255,255,${0.35+0.4*S.tempesta})`; g.lineWidth=Math.max(1.5,2.2*Sc); g.lineCap='round'; for(let i=0;i<nn;i++){ const vy=(150+(i%7)*45)*Sc, y=((i*57.3)+S.tAnim*vy)%H, x=(((i*131.7)%W)-y*0.35+S.tAnim*(40+(i%5)*10)*Sc*S.tempesta+W*2)%W; g.beginPath(); g.moveTo(x,y); g.lineTo(x-9*Sc*S.tempesta,y+16*Sc); g.stroke(); } g.restore(); }
+  // sole perso: il cielo resta nero anche sopra la neve dell'inverno
+  if(senzaSole>0.02){ const gr=g.createLinearGradient(0,0,0,H*0.66); gr.addColorStop(0,`rgba(2,3,14,${0.97*senzaSole})`); gr.addColorStop(0.72,`rgba(8,12,34,${0.9*senzaSole})`); gr.addColorStop(1,'rgba(8,12,34,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.66);
+    g.fillStyle=`rgba(255,255,255,${senzaSole})`; for(let k=0;k<44;k++){ g.beginPath(); g.arc(((k*91.7)%101)/101*W,((k*43.3)%97)/97*H*0.4,(1+k%3*0.6)*Sc*1.7,0,7); g.fill(); } }
   // festa
   const fe=maleFesta()?0:S.festa*(1-secco());   // niente festa col fuoco o con la neve
   if(fe>0.02){
@@ -1397,6 +1475,12 @@ function disegnaPP(){
     g.fillStyle='#e2603f'; g.beginPath(); g.arc(bx2,by2-r,r,0.2,1.5); g.lineTo(bx2,by2-r); g.fill();
     g.fillStyle='#4aa3e0'; g.beginPath(); g.arc(bx2,by2-r,r,3.3,4.6); g.lineTo(bx2,by2-r); g.fill();
   }
+  // senza gravità l'aria se ne va e il cielo diventa nero; con poca gravità si scurisce un po'
+  S.aria=S.aria===undefined?1:S.aria; S.tVisto=S.tVisto||S.t; const passo=Math.max(0,Math.min(1,S.t-S.tVisto)); S.tVisto=S.t;
+  S.aria+=((S.g<0.03?0:S.g<0.6?0.7:1)-S.aria)*Math.min(1,passo/6);
+  const vuoto=1-S.aria;
+  if(vuoto>0.02){ const gr=g.createLinearGradient(0,0,0,H*0.62); gr.addColorStop(0,`rgba(3,4,18,${vuoto*0.96})`); gr.addColorStop(1,'rgba(3,4,18,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.62);
+    g.fillStyle=`rgba(255,255,255,${vuoto*0.9})`; for(let k=0;k<34;k++){g.beginPath();g.arc(((k*91.7)%101)/101*W,((k*43.3)%97)/97*H*0.34,(0.8+k%3*0.5)*Sc*1.6,0,7);g.fill();} }
   conseguenzeAsse(g,W,H,cs,piedi,true);
   S.terr.forEach((c,i)=>{
     const x=c.x*W, y=gy(x)-c.y*H;
@@ -1407,25 +1491,23 @@ function disegnaPP(){
   const buio=(1-S.luzVis)*0.3; if(buio>0.01){g.fillStyle=`rgba(8,16,60,${buio})`;g.fillRect(0,0,W,H);}
   if((S.buioD||0)>0.02){const bd=S.buioD; g.fillStyle=`rgba(4,8,36,${bd*0.62})`;g.fillRect(0,0,W,H); g.fillStyle=`rgba(255,255,255,${Math.min(1,bd*1.3)*0.9})`; for(let k=0;k<46;k++){const sx=((k*97.13)%1)*W, sy=((k*53.71)%1)*H*0.5, sr=0.8+((k*31.7)%1)*1.6; g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();}}
   conseguenzeForti(g,W,H,cs,piedi);
+  effettoProprio(g,W,H,cs,piedi);
   if(S.gelato>0.01)S.terr.forEach((c,i)=>bloccoGhiaccio(g,c.x*W,gy(c.x*W)-c.y*H,cs*KPERS[i],S.gelato,i));   // sopra il buio, così il ghiaccio si vede
+  if(S.leggi.inclinazione>30&&S.temp<=12&&S.g>=0.03){ const qa=clamp((S.t-S.asseT)/15,0,1), liv=piedi+20*cs-105*cs*qa;
+    g.fillStyle='#f6fbff'; g.strokeStyle='#2a6e9e'; g.lineWidth=Math.max(3,8*cs); g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W+30;x+=30)g.lineTo(x,liv+Math.sin(x*0.024)*18*cs); g.lineTo(W,H); g.closePath(); g.fill(); g.stroke(); }
   if(S.H<0.85){g.fillStyle=`rgba(240,120,50,${clamp((0.85-S.H)*0.35,0,0.22)*S.luzVis})`;g.fillRect(0,0,W,H);}
   const glare=clamp((B-1.25)*0.45,0,0.5); if(glare>0.01){g.fillStyle=`rgba(255,250,205,${glare*(1-0.8*S.deserto)})`;g.fillRect(0,0,W,H);}
   if((S.spiedo||0)>=0.5)girarrosto(g,W,H,cs,piedi);   // sopra i veli rossi, così si vede bene
   if(S.temp<=-120)S.fiocchi.length=0;
-  if((S.zona==='gelo'||S.zona==='freddo')&&S.temp>-120){
+  if(S.g<0.03)S.fiocchi.length=0;
+  if((S.zona==='gelo'||S.zona==='freddo')&&S.temp>-120&&S.g>=0.03){
     if(S.fiocchi.length<(S.zona==='gelo'?50:20))S.fiocchi.push({x:Math.random()*W,y:-5,v:20+Math.random()*30,r:1.5+Math.random()*2.2});
   }
   g.fillStyle='rgba(255,255,255,.9)'; S.fiocchi.forEach(f=>{g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();});
-  // senza gravità l'aria se ne va e il cielo diventa nero; con poca gravità si scurisce un po'
-  S.aria=S.aria===undefined?1:S.aria; S.tVisto=S.tVisto||S.t; const passo=Math.max(0,Math.min(1,S.t-S.tVisto)); S.tVisto=S.t;
-  S.aria+=((S.g<0.03?0:S.g<0.6?0.7:1)-S.aria)*Math.min(1,passo/6);
-  const vuoto=1-S.aria;
-  if(vuoto>0.02){ const gr=g.createLinearGradient(0,0,0,H*0.62); gr.addColorStop(0,`rgba(3,4,18,${vuoto*0.96})`); gr.addColorStop(1,'rgba(3,4,18,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.62);
-    g.fillStyle=`rgba(255,255,255,${vuoto*0.9})`; for(let k=0;k<34;k++){g.beginPath();g.arc(((k*91.7)%101)/101*W,((k*43.3)%97)/97*H*0.34,(0.8+k%3*0.5)*Sc*1.6,0,7);g.fill();} }
   // gran caldo: il mare evapora (vapore che sale); Terra velocissima: il mare si alza
-  const vap=clamp((S.temp-33)/15,0,1)*Math.max(0,1-3*S.deserto);   // solo finché c'è il mare
+  const vap=(S.g<0.03?0:1)*clamp((S.temp-33)/15,0,1)*Math.max(0,1-3*S.deserto);   // solo finché c'è il mare
   if(vap>0.02&&!RID){ for(let k=0;k<14;k++){ const q=(S.tAnim*0.22+k*0.137)%1; g.fillStyle=`rgba(255,255,255,${vap*(1-q)*0.6})`; g.beginPath(); g.arc(W*(0.03+((k*17)%29)/100),H*0.62-q*H*0.34,(6+q*16)*Sc*1.4,0,7); g.fill(); } }
-  S.marea=(S.marea||0)+((S.rotEff>3?1:0)-(S.marea||0))*Math.min(1,passo/5);
+  S.marea=(S.marea||0)+((S.rotEff>3&&S.g>=0.03&&S.deserto<0.05&&S.ghiaccio<0.05?1:0)-(S.marea||0))*Math.min(1,passo/5);
   if(S.marea>0.02){ const yy=H-S.marea*H*0.16; g.fillStyle='rgba(60,140,200,.6)'; g.beginPath(); g.moveTo(0,H); g.lineTo(0,yy); for(let xx=0;xx<=W+1;xx+=W/40)g.lineTo(xx,yy+Math.sin(xx*0.03+S.tAnim*4)*6*Sc); g.lineTo(W,H); g.closePath(); g.fill(); }
   // conseguenze estreme: tutto si copre di brina; senza gravità volano anche sassi e gocce; girando fortissimo tira il vento
   const brina=clamp((-35-S.temp)/120,0,1);
