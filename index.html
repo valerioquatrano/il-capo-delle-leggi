@@ -146,6 +146,38 @@ header{padding:6px 8px}
 }
 @media (max-width:600px){ .pos{min-height:100px;font-size:16px} .pos img.sim{width:56px;height:56px} #primoPiano{height:calc(134px + clamp(240px,32vh,330px) + 12px)} }
 
+/* schermi piccoli in orizzontale: lo spazio a sinistra, primo piano e scelte a destra, tutto in vista */
+@media (min-width:601px) and (max-width:900px) and (orientation:landscape){
+  html,body{overflow:hidden;height:100%}
+  #app{height:100vh;height:100dvh}
+  header{flex-wrap:nowrap;padding:3px 8px;border-bottom-width:3px}
+  .titolo img{width:34px;height:34px}
+  .titolo h1{font-size:18px}
+  .bottoni{width:auto}
+  .bottoni .btn,.bottoni .btn.rosso{flex:0 0 auto;min-height:46px;min-width:46px;padding:4px 10px;font-size:15px}
+  main{flex-direction:row;overflow:hidden;padding:6px;gap:6px}
+  #spazio{flex:1 1 44%;height:auto;min-width:0}
+  #destra{flex:1 1 56%;gap:6px;overflow:hidden}
+  #colPP{position:static;flex:1;padding:0}
+  #primoPiano{flex:1;height:auto;min-height:0}
+  #fumetto{height:72px;padding:4px 6px 8px}
+  #fumetto .nuvola,#fumetto .nuvola.riposo{font-size:15px;border-width:9px 12px 10px 12px;border-image-width:9px 12px 10px 12px;padding:0 4px}
+  #carte{gap:4px;padding:4px 6px 8px}
+  .scTit{min-height:34px}
+  .scTit img{flex-basis:34px;width:34px;height:34px}
+  .scTit span{font-size:17px}
+  .pos{min-height:70px;font-size:14px;gap:2px;padding:3px}
+  .pos img.sim{width:36px;height:36px}
+  .legenda{display:none}
+  .dk{width:44px;height:44px}
+  #dock{gap:4px;padding:4px}
+  #dock .cap{gap:4px;padding:3px 5px}
+  #dock .cap>i{font-size:13px}
+  #guida{font-size:14px!important;gap:6px!important;padding:4px 8px!important}
+  #guida .gn{min-width:44px!important;height:30px!important;font-size:14px!important}
+  #guida button{width:34px!important;height:34px!important}
+}
+
 @media (prefers-reduced-motion:reduce){#einstein{transition:none}}
 </style>
 </head>
@@ -385,7 +417,8 @@ function parlante(idLegge,offset){const k=LEGGI.findIndex(l=>l.id===idLegge);ret
 function chiaveFrase(idLegge){
   const l=defLegge(idLegge), pos=l.posizioni[S.pos[idLegge]];
   if(idLegge==='rotazione'&&pos.chiave==='ferma'&&S.guidaN===6&&!S.G[6])return 'rotazione.ferma.notte';
-  if(idLegge==='rotazione'&&pos.chiave==='ferma'){const fine=S.rel+(2*Math.PI/T.giornoBase)*S.rotEff*T.tauRotFerma; return 'rotazione.ferma.'+(luceDa(fine)>0.5?'giorno':'notte');}
+  if(idLegge==='rotazione'&&pos.chiave==='ferma'&&S.lato!=null)return 'rotazione.ferma.'+(S.lato===0?'giorno':'notte');
+  if(idLegge==='rotazione'&&pos.chiave==='ferma'){const fine=S.rel-(S.giro||0)+(2*Math.PI/T.giornoBase)*S.rotEff*T.tauRotFerma; return 'rotazione.ferma.'+(luceDa(fine)>0.5?'giorno':'notte');}
   return idLegge+'.'+pos.chiave;
 }
 const termica=id=>id==='gravitaSole'||id==='grandezzaSole'||id==='potenzaSole';
@@ -411,10 +444,11 @@ function causaClima(caldo){
 // le frasi che dicono quello che si vede aspettano che si veda; quelle superate si buttano
 const VEDI={'Siamo al Polo Nord! Brrr!':{vale:()=>S.leggi.gravitaSole===0, ora:()=>S.zona==='freddo'||S.zona==='gelo'},
   'Che caldo! Il gelato si scioglie!':{vale:()=>S.leggi.gravitaSole>1, ora:()=>S.zona==='caldo'||S.zona==='caldissimo'}};
+const maleFesta=()=>S.zona==='gelo'||S.zona==='freddo'||S.gelatoOn||S.spiedoOn;
 function prossimaFrase(){
   for(let i=0;i<S.coda.length;i++){
     const it=S.coda[i];
-    if(it.tipo==='compleanno'&&S.mese!==IMP.meseCompleanno&&S.t-(it.nata||S.t)>1.5){S.coda.splice(i--,1);continue;}
+    if(it.tipo==='compleanno'&&(maleFesta()||S.mese!==IMP.meseCompleanno&&S.t-(it.nata||S.t)>1.5)){S.coda.splice(i--,1);continue;}
     const v=VEDI[it.testo];
     if(v){ if(!v.vale()){S.coda.splice(i--,1);continue;} if(!v.ora())continue; }
     return S.coda.splice(i,1)[0];
@@ -441,7 +475,7 @@ function frasiEinstein(){
 
 // ---------- cambio legge ----------
 // le scelte che servono a ogni sfida: ogni altra legge tolta dalla realtà è uno sbaglio (e va detto)
-const SERVE=[['gravitaTerra.spenta'],['gravitaSole.spenta'],['gravitaSole.fortissima','potenzaSole.fortissimo'],['gravitaSole.fortissima'],['gravitaSole.spenta'],['rotazione.velocissima'],['rotazione.ferma'],['inclinazione.dritta'],['potenzaSole.debole','gravitaSole.fortissima'],null];
+const SERVE=[['gravitaTerra.spenta'],['gravitaSole.spenta'],['grandezzaSole.gigante','gravitaSole.fortissima','potenzaSole.fortissimo'],['gravitaSole.fortissima'],['gravitaSole.spenta'],['rotazione.velocissima'],['rotazione.ferma'],['inclinazione.dritta'],['potenzaSole.debole','gravitaSole.fortissima'],null];
 function controllaSbaglio(id,pos){
   const n=S.guidaN, gt=document.querySelector('#guida .gt'); if(!(n>=0&&n<SERVE.length)||!SERVE[n]||S.G[n]||!gt)return;
   if(!pos.reale&&SERVE[n].indexOf(id+'.'+pos.chiave)<0){ gt.textContent='Hai sbagliato. '+GUIDA[n][0]; S.sbaglio=gt.textContent; }
@@ -557,7 +591,7 @@ function step(dt){
     S.flip=1;
     if(S.mese===IMP.meseCompleanno){
       if(S.zona==='caldo'||S.zona==='caldissimo')S.revCaldo++; S.compleanni++; S.tempiCompleanni.push(S.t); if(S.tempiCompleanni.length>20)S.tempiCompleanni.shift();
-      if(S.t>15&&S.coda.length===0&&S.t-S.ultimaFrasecompl>10&&!(S.fumetto&&S.fumetto.modo==='einstein')){
+      if(S.t>15&&!maleFesta()&&S.coda.length===0&&S.t-S.ultimaFrasecompl>10&&!(S.fumetto&&S.fumetto.modo==='einstein')){
         S.ultimaFrasecompl=S.t;
         accoda({testo:S.anno<12?TS.comuni.compleannoCorto:TS.comuni.compleannoNormale,chi:S.anno<12?1:0,nata:S.t,tipo:'compleanno',modo:'fumetto'});
       }
@@ -572,7 +606,8 @@ function step(dt){
   const nTarget=Math.max(S.zona==='gelo'?1:S.zona==='freddo'?0.35:0,inv);
   S.neve+=(nTarget-S.neve)*aiTau(1.5);
   if(!(S.zona==='caldo'||S.zona==='caldissimo'))S.revCaldo=0;
-  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(Math.max(cl((T0-25)/11)*cl(S.espC/3),cl((T0-45)/20))-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
+  if(S.tempObiettivo>=33&&S.ghiaccio>0.3)S.dalGelo=true; else if(S.tempObiettivo<28)S.dalGelo=false;
+  { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); if(S.dalGelo&&T0>=28)S.espC=Math.max(S.espC||0,3); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(Math.max(cl((T0-25)/11)*cl(S.espC/3),cl((T0-45)/20),S.dalGelo?cl((T0-6)/12):0)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
   S.tFieno=S.deserto>0.75?(S.tFieno||0)+dt:0;   // secondi di vero deserto: la balla di fieno passa solo dopo
   fasiEstreme(dt);
   S.tSpiedo=(S.temp>=45&&S.g>=0.03)?(S.tSpiedo||0)+dt:0;
@@ -802,7 +837,7 @@ const GUIDA_FINE='Hai finito tutte le sfide! Ora prova quello che vuoi. Quando t
    +'#guida .gn{flex:0 0 auto;min-width:54px;height:40px;border-radius:20px;background:#1c6dae;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;padding:0 8px}'
    +'#guida .gt{flex:1 1 auto;line-height:1.2}#guida button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #1c6dae;background:#ffd23c;cursor:pointer;padding:0}'
    +'#guida.libera{background:#d8f2c4}@keyframes guidaLuce{0%,100%{box-shadow:0 0 0 4px rgba(255,210,60,.55)}50%{box-shadow:0 0 0 9px rgba(255,210,60,.95)}}'
-   +'.dk.guidata,#bRimetti.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}'
+   +'.dk.guidata,#bRimetti.guidata,.pos.guidata{animation:guidaLuce 1.4s ease-in-out infinite;border-color:#ffd23c}'
    +'#frecciaRimetti{position:fixed;z-index:60;width:76px;height:104px;pointer-events:none;display:none;animation:frecciaRimetti .8s ease-in-out infinite}@keyframes frecciaRimetti{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.25;transform:translateY(14px)}}';
   document.head.appendChild(st);
   const area=document.getElementById('cvSpazio'); const col=area&&area.parentElement&&area.parentElement.parentElement; if(!col)return;
@@ -836,6 +871,11 @@ function frecciaRimetti(){
   const serve=b.classList.contains('guidata')||(S.guidaN===GUIDA.length-1&&!S.G[GUIDA.length-1]&&!tuttoNormale());
   if(!serve||tuttoNormale()||S.introAttiva||document.getElementById('modale').style.display==='flex'){f.style.display='none';return;}
   const r=b.getBoundingClientRect(); f.style.left=(r.left+r.width/2-38)+'px'; f.style.top=(r.bottom+6)+'px'; f.style.display='block';
+}
+function luceScelta(){
+  const n=S.guidaN, ora=n>=0&&n<SERVE.length&&!!SERVE[n]&&!S.G[n]&&!S.gFase;
+  document.querySelectorAll('.pos').forEach(b=>{const l=defLegge(b.dataset.legge);
+    b.classList.toggle('guidata',ora&&GUIDA[n][1].includes(l.id)&&SERVE[n].includes(l.id+'.'+l.posizioni[+b.dataset.pos].chiave)&&S.pos[l.id]!==+b.dataset.pos);});
 }
 function guidaStep(){
   if(S.avanzando)return;
@@ -881,7 +921,7 @@ let dims={sw:300,sh:300,pw:400,ph:400,dpr:1};
 function ridimensiona(){
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const aS=cvS.parentElement, aP=cvP.parentElement;
-  dims={sw:Math.max(120,aS.clientWidth),sh:Math.max(100,aS.clientHeight),pw:Math.max(200,aP.clientWidth),ph:Math.max(200,aP.clientHeight),dpr};
+  dims={sw:Math.max(120,aS.clientWidth),sh:Math.max(100,aS.clientHeight),pw:Math.max(200,aP.clientWidth),ph:Math.max(150,aP.clientHeight),dpr};
   cvS.width=dims.sw*dpr; cvS.height=dims.sh*dpr; cvP.width=dims.pw*dpr; cvP.height=dims.ph*dpr;
   gS_.setTransform(dpr,0,0,dpr,0,0); gP_.setTransform(dpr,0,0,dpr,0,0);
   cvS.style.width=dims.sw+'px'; cvS.style.height=dims.sh+'px'; cvP.style.width=dims.pw+'px'; cvP.style.height=dims.ph+'px';
@@ -1155,8 +1195,9 @@ function conseguenzeAsse(g,W,H,cs,piedi,dietro){
         g.fillStyle='#3b2410'; g.beginPath(); g.ellipse(bx,by-30*k,46*k,9*k,0,0,7); g.fill(); g.stroke(); }
     }
   }else if(!dietro&&!(S.H>1.2&&secco()>0)){   // asse molto inclinato: ogni anno si passa da un'estate di fuoco e alluvioni a un inverno che seppellisce tutto
-    const e=stagioneCos(S.fase), liv=piedi+10*u-125*u*q*Math.min(1,Math.abs(e)*1.6);
-    if(e>0){   // estate: il ghiaccio dei poli si scioglie, l'acqua sale; l'albero va a fuoco
+    const e=S.temp>=24?Math.min(1,(S.temp-24)/14+0.25):S.temp<=12?-Math.min(1,(12-S.temp)/14+0.25):0, liv=piedi+10*u-125*u*q*Math.min(1,Math.abs(e)*1.6);
+    if(e===0){}   // gradi di mezzo: né alluvione né bufera
+    else if(e>0){   // estate: il ghiaccio dei poli si scioglie, l'acqua sale; l'albero va a fuoco
       for(let n=0;n<9;n++){ const fx=W*0.74+(n%5-2)*24*u, fy=H*0.56+(n%3)*30*u, h=(38+20*Math.sin(t*9+n))*u*q*Math.min(1,e*2);
         g.fillStyle=n%2?'#ff7a1a':'#ffc531'; g.beginPath(); g.moveTo(fx-13*u,fy); g.quadraticCurveTo(fx-9*u,fy-h*0.6,fx,fy-h*1.5); g.quadraticCurveTo(fx+13*u,fy-h*0.6,fx+13*u,fy); g.fill(); }
       g.fillStyle='rgba(40,120,200,.78)'; g.strokeStyle='#eaf8ff'; g.lineWidth=Math.max(2,4*u);
@@ -1177,9 +1218,11 @@ function conseguenzeForti(g,W,H,u,piedi){
   g.save(); g.lineCap='round'; g.lineJoin='round';
   if(solare&&S.temp>30){   // Sole enorme, l'albero e il prato a fuoco, la terra si spacca
     const sx=W*0.52, sy=H*0.13, r=(46+44*q+5*Math.sin(t*4))*u;
+    g.save(); g.globalAlpha=smooth(clamp((S.luzVis-0.15)/0.35,0,1));   // di notte il Sole non c'è
     g.strokeStyle='rgba(255,190,40,.85)'; g.lineWidth=Math.max(3,9*u);
     for(let n=0;n<12;n++){ const a=n*Math.PI/6+t*0.4; g.beginPath(); g.moveTo(sx+Math.cos(a)*r*1.18,sy+Math.sin(a)*r*1.18); g.lineTo(sx+Math.cos(a)*r*1.6,sy+Math.sin(a)*r*1.6); g.stroke(); }
     g.fillStyle='#ffcf2e'; g.strokeStyle='#ff7a1a'; g.lineWidth=Math.max(3,7*u); g.beginPath(); g.arc(sx,sy,r,0,7); g.fill(); g.stroke();
+    g.restore();
     const fiamma=(fx,fy,h)=>{ for(const [c,k] of [['#ff6a13',1],['#ffc531',0.55]]){ g.fillStyle=c; g.beginPath(); g.moveTo(fx-h*0.34*k,fy); g.quadraticCurveTo(fx-h*0.3*k,fy-h*0.6*k,fx+Math.sin(t*9+fx)*h*0.12,fy-h*k*1.15); g.quadraticCurveTo(fx+h*0.32*k,fy-h*0.55*k,fx+h*0.34*k,fy); g.fill(); } };
     for(let n=0;n<(secco()<1?5:0);n++)fiamma(W*0.74+(n-2)*26*u, H*0.6+(n%2)*26*u, (70+14*Math.sin(t*8+n))*u*q);
     for(let n=0;n<8;n++)fiamma(W*(0.05+n*0.13), H-4, (44+12*Math.sin(t*10+n*2))*u*q);
@@ -1240,9 +1283,12 @@ function disegnaPP(){
     g.restore();
   }
   // colline
+  const arso=Math.min(1,S.deserto*1.6);
+  if(arso>0.02)g.filter=`sepia(${arso}) saturate(${1+1.1*arso}) hue-rotate(${-12*arso}deg) brightness(${1+0.06*arso})`;
   put(g,'colline-lontane',X(0),Y(215),2*Sc,0,0);
   put(g,'colline-medie',X(0),Y(330),2*Sc,0,0);
   put(g,'colline-vicine',X(0),Y(420),2*Sc,0,0);
+  g.filter='none';
   g.fillStyle='rgba(236,240,246,0.3)';g.fillRect(0,0,W,H);
   // mare a sinistra (con bordo sfumato)
   g.globalAlpha=Math.max(0,1-3*S.deserto);   // nel deserto l'acqua è evaporata: niente mare né barca
@@ -1256,7 +1302,7 @@ function disegnaPP(){
   g.drawImage(strato('riva',W,H,x=>{put2(x,'riva',X(0),Y(560),Sc,0,0);sfuma(x,W,H,0.33,0.52);}),0,0,W,H);
   if(S.deserto>0.01){
     const d=S.deserto, br=S.bruciato, notte=1-S.luzVis, mix=(u,v,t)=>Math.round(u+(v-u)*t);
-    g.save(); g.globalAlpha=Math.min(1,d*4); const eD=H-(H-Y(432))*Math.min(1,d*1.05);
+    g.save(); g.globalAlpha=Math.min(1,d*4); const eD=H-(H-Y(432))*Math.min(1,(S.dalGelo?1:d)*1.05);
     const gs=g.createLinearGradient(0,Y(430),0,H); gs.addColorStop(0,`rgb(${mix(243,214,br)},${mix(213,128,br)},${mix(140,84,br)})`); gs.addColorStop(1,`rgb(${mix(217,150,br)},${mix(165,70,br)},${mix(78,40,br)})`);
     g.fillStyle=gs; g.beginPath(); g.moveTo(0,H); g.lineTo(0,eD);
     for(let xx=0;xx<=W+1;xx+=W/40)g.lineTo(xx,eD+Math.sin(xx*0.008)*10*Sc+Math.sin(xx*0.021+1)*5*Sc);
@@ -1375,7 +1421,7 @@ function disegnaPP(){
   if(vuoto>0.02){ const gr=g.createLinearGradient(0,0,0,H*0.62); gr.addColorStop(0,`rgba(3,4,18,${vuoto*0.96})`); gr.addColorStop(1,'rgba(3,4,18,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*0.62);
     g.fillStyle=`rgba(255,255,255,${vuoto*0.9})`; for(let k=0;k<34;k++){g.beginPath();g.arc(((k*91.7)%101)/101*W,((k*43.3)%97)/97*H*0.34,(0.8+k%3*0.5)*Sc*1.6,0,7);g.fill();} }
   // gran caldo: il mare evapora (vapore che sale); Terra velocissima: il mare si alza
-  const vap=clamp((S.temp-33)/15,0,1);
+  const vap=clamp((S.temp-33)/15,0,1)*Math.max(0,1-3*S.deserto);   // solo finché c'è il mare
   if(vap>0.02&&!RID){ for(let k=0;k<14;k++){ const q=(S.tAnim*0.22+k*0.137)%1; g.fillStyle=`rgba(255,255,255,${vap*(1-q)*0.6})`; g.beginPath(); g.arc(W*(0.03+((k*17)%29)/100),H*0.62-q*H*0.34,(6+q*16)*Sc*1.4,0,7); g.fill(); } }
   S.marea=(S.marea||0)+((S.rotEff>3?1:0)-(S.marea||0))*Math.min(1,passo/5);
   if(S.marea>0.02){ const yy=H-S.marea*H*0.16; g.fillStyle='rgba(60,140,200,.6)'; g.beginPath(); g.moveTo(0,H); g.lineTo(0,yy); for(let xx=0;xx<=W+1;xx+=W/40)g.lineTo(xx,yy+Math.sin(xx*0.03+S.tAnim*4)*6*Sc); g.lineTo(W,H); g.closePath(); g.fill(); }
@@ -1481,7 +1527,7 @@ function particelle(dt){
 // ---------- ciclo ----------
 let ultimo=0;
 // la misura dei disegni si aggiorna dentro il fotogramma, subito prima di disegnare: mai un disegno fatto per una misura e mostrato in un'altra
-function sincro(){const aS=cvS.parentElement,aP=cvP.parentElement; if(Math.max(120,aS.clientWidth)!==dims.sw||Math.max(100,aS.clientHeight)!==dims.sh||Math.max(200,aP.clientWidth)!==dims.pw||Math.max(200,aP.clientHeight)!==dims.ph)ridimensiona();}
+function sincro(){const aS=cvS.parentElement,aP=cvP.parentElement; if(Math.max(120,aS.clientWidth)!==dims.sw||Math.max(100,aS.clientHeight)!==dims.sh||Math.max(200,aP.clientWidth)!==dims.pw||Math.max(150,aP.clientHeight)!==dims.ph)ridimensiona();}
 window.__sfondo=function(){const W=1280,H=720,o=[];
   {const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const M=mis(W,H),Sc=M.Sc,X=x=>M.ox+x*Sc,Y=y=>M.oy+y*Sc;
    g.fillStyle='#7bb7dc';g.fillRect(0,0,W,H);put(g,'cielo',M.ox,M.oy,Sc,0,0);put(g,'colline-lontane',X(0),Y(215),2*Sc,0,0);put(g,'colline-medie',X(0),Y(330),2*Sc,0,0);put(g,'colline-vicine',X(0),Y(420),2*Sc,0,0);g.fillStyle='rgba(236,240,246,0.3)';g.fillRect(0,0,W,H);put(g,'prato',X(0),Y(575),Sc,0,0);o.push(c.toDataURL('image/png'));}
@@ -1494,7 +1540,7 @@ function ciclo(ts){
   S.avanzando=false;
   if(S.introAttiva)dt=0;   // mentre Einstein spiega, il gioco aspetta
   while(dt>1e-6){const d=Math.min(dt,T.passoMax);step(d);dt-=d;}
-  disegnaSpazio(); disegnaPP(); aggiornaEinsteinDom(); frecciaRimetti();
+  disegnaSpazio(); disegnaPP(); aggiornaEinsteinDom(); frecciaRimetti(); luceScelta();
   requestAnimationFrame(ciclo);
 }
 
