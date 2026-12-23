@@ -444,7 +444,7 @@ function causaClima(caldo){
 // le frasi che dicono quello che si vede aspettano che si veda; quelle superate si buttano
 const VEDI={'Siamo al Polo Nord! Brrr!':{vale:()=>S.leggi.gravitaSole===0, ora:()=>S.zona==='freddo'||S.zona==='gelo'},
   'Che caldo! Il gelato si scioglie!':{vale:()=>S.leggi.gravitaSole>1, ora:()=>S.zona==='caldo'||S.zona==='caldissimo'}};
-const maleFesta=()=>S.zona==='gelo'||S.zona==='freddo'||S.gelatoOn||S.spiedoOn;
+const maleFesta=()=>S.temp>=35||S.neve>0.3||S.deserto>0.3||S.ghiaccio>0.3||S.zona==='gelo'||S.zona==='freddo'||S.gelatoOn||S.spiedoOn;
 function prossimaFrase(){
   for(let i=0;i<S.coda.length;i++){
     const it=S.coda[i];
@@ -536,6 +536,7 @@ function rimettiAPosto(){
   LEGGI.forEach(l=>{const i=l.posizioni.findIndex(p=>p.reale);S.pos[l.id]=i;S.leggi[l.id]=l.posizioni[i].valore;});
   S.lato=null;
   S.prog.length=0; S.coda.length=0; S.attesa=null; S.idle=0; S.revCaldo=0; S.deMsg=0; S.glMsg=0; S.ordineCambi=[];
+  if(S.fumetto&&/lamentela|richiesta|sorpresa/.test(S.fumetto.tipo)){S.fumetto=null;fermaVoce();}   // le frasi vecchie si fermano subito
   chiudiFumettoCorto(); S.einstein.visibile=false; S.einstein.testo=''; S.pallone.vy=0.5; S.filmato=null;
   aggiornaCarte(); aggiornaEinsteinDom();
 }
@@ -610,12 +611,12 @@ function step(dt){
   { const T0=S.temp, cl=(v)=>Math.max(0,Math.min(1,v)); if(S.dalGelo&&T0>=28)S.espC=Math.max(S.espC||0,3); const dg=Math.max(dt/S.anno,dt/14); S.espC=Math.max(0,(S.espC||0)+dg*(T0>=28?cl((T0-28)/6):-0.5)); S.espF=Math.max(0,(S.espF||0)+dg*(T0<=6?cl((6-T0)/8):-0.5)); S.deserto+=(Math.max(cl((T0-25)/11)*cl(S.espC/3),cl((T0-45)/20),S.dalGelo?cl((T0-6)/12):0)-S.deserto)*aiTau(4); S.ghiaccio+=(cl((6-T0)/20)*cl(S.espF/3)-S.ghiaccio)*aiTau(4); S.tempesta=cl((-8-T0)/14); S.bruciato=cl((T0-40)/12); S.profondo=cl((-12-T0)/12); S.buioD=(S.buioD||0)+(cl((1-S.H)/0.75)-(S.buioD||0))*aiTau(3); }
   S.tFieno=S.deserto>0.75?(S.tFieno||0)+dt:0;   // secondi di vero deserto: la balla di fieno passa solo dopo
   fasiEstreme(dt);
-  S.tSpiedo=(S.temp>=45&&S.g>=0.03)?(S.tSpiedo||0)+dt:0;
+  S.tSpiedo=(S.temp>=43.5&&S.g>=0.03)?(S.tSpiedo||0)+dt:0;
   if(!S.spiedoOn&&S.tSpiedo>=4)S.spiedoOn=true; else if(S.spiedoOn&&(S.temp<40||S.g<0.03))S.spiedoOn=false;
   S.spiedo=Math.max(0,Math.min(1,(S.spiedo||0)+(S.spiedoOn?dt/0.8:-dt/0.8)));
-  if(S.ghiaccio>0.55&&!S.glMsg){S.glMsg=1;accoda({testo:TS.comuni.ghiaccioNasce,chi:2,tipo:'lamentela',modo:'fumetto'},true);}
+  if(S.ghiaccio>0.55&&!S.glMsg&&!tuttoNormale()){S.glMsg=1;accoda({testo:TS.comuni.ghiaccioNasce,chi:2,tipo:'lamentela',modo:'fumetto'},true);}
   if(S.ghiaccio<0.1)S.glMsg=0;
-  if(S.deserto>0.55&&!S.deMsg){S.deMsg=1;accoda({testo:TS.comuni.desertoNasce,chi:1,tipo:'lamentela',modo:'fumetto'},true);}
+  if(S.deserto>0.55&&!S.deMsg&&!tuttoNormale()){S.deMsg=1;accoda({testo:TS.comuni.desertoNasce,chi:1,tipo:'lamentela',modo:'fumetto'},true);}
   if(S.deserto<0.1)S.deMsg=0;
   S.aut+=(((L.inclinazione>=5&&nomeStagione()==='autunno')?1:0)-S.aut)*aiTau(1.2);
   S.pupazzo+=((S.zona==='gelo'?1:0)-S.pupazzo)*aiTau(S.zona==='gelo'?1.8:2.5);
@@ -626,7 +627,7 @@ function step(dt){
   if(tuttoNormale()&&!S.episodio&&S.idle>=20&&!S.fumetto&&!S.coda.length){S.idle=0;accoda({testo:TS.comuni.inattivo,chi:2,tipo:'inattivo',modo:'fumetto'});}
   if(typeof guidaStep==='function')guidaStep();
   if(S.zona==='caldo'||S.zona==='caldissimo'||S.zona==='freddo'||S.zona==='gelo')S.tZona=(S.tZona||0)+dt; else{S.tZona=0;S.nRich=0;}
-  if(S.tZona>=12&&S.idle>=8&&!S.fumetto&&!S.coda.length&&!S.attesa&&S.t-(S.ultimaRich||-99)>=14){
+  if(!tuttoNormale()&&S.tZona>=12&&S.idle>=8&&!S.fumetto&&!S.coda.length&&!S.attesa&&S.t-(S.ultimaRich||-99)>=14){
     S.ultimaRich=S.t; S.nRich=(S.nRich||0)+1; const cal=(S.zona==='caldo'||S.zona==='caldissimo'); const k=(cal?'richCaldo':'richFreddo')+(((S.nRich-1)%4)+1);
     const cc=causaClima(cal), fc=cc?CAUSA[cc][(S.nRich-1)%2]:null;
     accoda({testo:fc?fc[0]:fraseFredda(k),chi:fc?fc[1]:(cal?(S.nRich%2?0:1):(S.nRich%2?2:1)),tipo:'richiesta',modo:'fumetto'});
@@ -663,8 +664,9 @@ function normalita(){
 const FRASI_ESTREME={"gelato": [["Brr! Sono diventato un ghiacciolo!", 0], ["Ghiacciata! Non muovo neanche il naso!", 1], ["Riavvicina la Terra, che mi scongelo!", 2]], "arrosto": [["Ehi, sono cotto! Sposta la Terra!", 0], ["Mi sto rosolando, allontana la Terra!", 2]], "torna": [["Che bello, mi muovo di nuovo!", 0], ["Meno male, niente più girarrosto!", 1]]};
 function fasiEstreme(dt){   // congelati (gelato) e girarrosto (arrosto): si contano i giri della Terra con quei gradi
   const giro=Math.max(dt/S.anno,dt/14), T0=S.temp;
-  S.giriGelo=T0<=-10?(S.giriGelo||0)+giro:0; S.giriCotto=T0>=35?(S.giriCotto||0)+giro:0;
-  const dice=(k,i)=>{let f=FRASI_ESTREME[k][i%FRASI_ESTREME[k].length];
+  S.giriGelo=(T0<=-10||(S.H<0.8&&T0<=-2))?(S.giriGelo||0)+giro:0; S.giriCotto=T0>=35?(S.giriCotto||0)+giro:0;
+  const dice=(k,i)=>{ if(k!=='torna'&&tuttoNormale())return;   /* legge rimessa: niente lamentele vecchie */
+    let f=FRASI_ESTREME[k][i%FRASI_ESTREME[k].length];
     if(/Riavvicina|Sposta la Terra|allontana la Terra/.test(f[0])){const cc=causaClima(k==='arrosto'); if(cc)f=CAUSA[cc][i%2];}
     accoda({testo:f[0],chi:f[1],tipo:'lamentela',modo:'fumetto'},true);};
   [['gelato','giriGelo',T0>0],['arrosto','giriCotto',T0<32]].forEach(([k,conta,finito])=>{
@@ -1379,7 +1381,7 @@ function disegnaPP(){
   if(S.pupazzo>0.02)put(g,'pupazzo-neve',W*0.43,Y(790),1.45*Sc*S.pupazzo,50,154);
   if(S.tempesta>0.02){ g.save(); const nn=Math.round(160*S.tempesta); g.strokeStyle=`rgba(255,255,255,${0.35+0.4*S.tempesta})`; g.lineWidth=Math.max(1.5,2.2*Sc); g.lineCap='round'; for(let i=0;i<nn;i++){ const vy=(150+(i%7)*45)*Sc, y=((i*57.3)+S.tAnim*vy)%H, x=(((i*131.7)%W)-y*0.35+S.tAnim*(40+(i%5)*10)*Sc*S.tempesta+W*2)%W; g.beginPath(); g.moveTo(x,y); g.lineTo(x-9*Sc*S.tempesta,y+16*Sc); g.stroke(); } g.restore(); }
   // festa
-  const fe=S.festa*(1-secco());
+  const fe=maleFesta()?0:S.festa*(1-secco());   // niente festa col fuoco o con la neve
   if(fe>0.02){
     put(g,'striscione-bandierine',W*0.08,H*0.17,W*0.84/400,0,0,fe);
     const tx=S.terr[1].x*W+cs*100, ty=piedi;
