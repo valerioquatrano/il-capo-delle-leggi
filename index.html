@@ -664,7 +664,7 @@ function normalita(){
 const FRASI_ESTREME={"gelato": [["Brr! Sono diventato un ghiacciolo!", 0], ["Ghiacciata! Non muovo neanche il naso!", 1], ["Riavvicina la Terra, che mi scongelo!", 2]], "arrosto": [["Ehi, sono cotto! Sposta la Terra!", 0], ["Mi sto rosolando, allontana la Terra!", 2]], "torna": [["Che bello, mi muovo di nuovo!", 0], ["Meno male, niente più girarrosto!", 1]]};
 function fasiEstreme(dt){   // congelati (gelato) e girarrosto (arrosto): si contano i giri della Terra con quei gradi
   const giro=Math.max(dt/S.anno,dt/14), T0=S.temp;
-  S.giriGelo=(T0<=-10||(S.H<0.8&&T0<=-2))?(S.giriGelo||0)+giro:0; S.giriCotto=T0>=35?(S.giriCotto||0)+giro:0;
+  S.giriGelo=(T0<=-10||(S.H<0.8&&T0<=-2))?(S.giriGelo||0)+giro*(S.leggi.rotazione===0?7:1):0;   /* Terra ferma: la notte lunga gela tutto prima che torni il giorno */  S.giriCotto=T0>=35?(S.giriCotto||0)+giro:0;
   const dice=(k,i)=>{ if(k!=='torna'&&tuttoNormale())return;   /* legge rimessa: niente lamentele vecchie */
     let f=FRASI_ESTREME[k][i%FRASI_ESTREME[k].length];
     if(/Riavvicina|Sposta la Terra|allontana la Terra/.test(f[0])){const cc=causaClima(k==='arrosto'); if(cc)f=CAUSA[cc][i%2];}
